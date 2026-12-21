@@ -1,0 +1,2135 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#2456c7"><title>Priem Party</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffd93d' stroke='%23111' stroke-width='6'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='38' font-family='Arial' font-weight='700' fill='%23111'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#2456c7;color:#fff;font:500 18px Fredoka,sans-serif;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas.groot{position:fixed;left:0;top:0}
+button,canvas,.stip,#stick,#knop,#actie,#bord{touch-action:none}
+input,form{touch-action:manipulation}
+.stip{width:90px;height:90px;border-radius:50%;border:5px solid #111;margin:6px auto}
+@media (orientation:landscape){.stip{width:44px;height:44px}}
+button,input{font-family:Fredoka,sans-serif;font-size:20px;border:3px solid #111;border-radius:14px;box-sizing:border-box}
+button{background:#ffd93d;color:#111;font-weight:700;box-shadow:0 4px 0 #111;padding:12px;margin:5px}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #111}
+button:focus-visible,input:focus-visible{outline:4px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){
+ button:active{transform:none}
+ #uitslag{transition:none}
+}
+input{padding:12px;width:80%;user-select:text;-webkit-user-select:text}
+.breed{display:block;width:90%;margin:10px auto}
+.reus{padding:40px 10px;font-size:30px}
+#kop{padding:calc(12px + env(safe-area-inset-top,0px)) 60px 12px;font-weight:700;font-size:20px}
+#vlak{position:absolute;left:0;right:0;top:calc(52px + env(safe-area-inset-top,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px));overflow:hidden}
+#vlak p{margin:8px}
+#netwerkStatus{position:fixed;top:calc(52px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:7;max-width:90%;padding:8px 14px;border:2px solid #111;border-radius:12px;background:#9b1c31;color:#fff;font-size:16px;font-weight:700;pointer-events:none}
+.tabs{display:flex;gap:4px}
+.tabs button{flex:1;margin:0 0 8px;padding:9px 2px;font-size:16px;background:#fff}
+.tabs button.aan{background:#ffd93d}
+.lijstje{display:grid;grid-template-columns:1fr;gap:2px;align-content:start}
+.lijstje button{margin:3px}
+button.af{background:#8892a8;opacity:.75}
+.raster{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:0 6px}
+.lijstje.vier{grid-template-columns:1fr 1fr}
+#chat{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom,0px));margin:0;background:#fff;z-index:4}
+#tandwiel{position:fixed;right:8px;top:calc(6px + env(safe-area-inset-top,0px));margin:0;padding:6px 10px;background:#fff;z-index:6}
+#emotes{display:none;position:fixed;bottom:calc(66px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:260px;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;background:#111d;border-radius:18px;z-index:5}
+#emotes button{margin:0;font-size:26px;background:#fff}
+#menu{display:none;position:fixed;left:0;right:0;top:0;bottom:0;background:#163a8c;z-index:5;overflow:hidden;padding:calc(52px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px))}
+.rij{display:flex;align-items:center;gap:6px;background:#fff2;border-radius:12px;padding:4px 8px;margin:6px 0}
+.rij span{flex:1;text-align:left;font-weight:700}
+.rij button{padding:8px;font-size:15px;margin:2px}
+#uitslag{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;justify-content:center;background:#2456c7f5;z-index:3;font-size:30px;font-weight:700}
+#uitslag b{font-size:110px;line-height:1.2}
+#stick{position:absolute;left:5%;bottom:calc(6% + env(safe-area-inset-bottom,0px));width:44vmin;height:44vmin;border-radius:50%;border:3px solid #fff7;touch-action:none}
+#knop{position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:#fff}
+#actie{position:absolute;right:5%;bottom:calc(8% + env(safe-area-inset-bottom,0px));width:38vmin;height:38vmin;border-radius:50%;margin:0;touch-action:none}
+#actie.moe{opacity:.3}
+#bord{width:92vmin;max-width:94%;aspect-ratio:4/3;background:#fff;border:4px solid #111;border-radius:12px;touch-action:none}
+.doelvlak{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px;margin:10px;border:8px solid #fff;border-bottom:0}
+.doelvlak button{height:90px;margin:0;font-size:30px}
+.keuken-rol{margin:8px auto;padding:10px;border:2px solid #fff5;border-radius:14px;background:#102a43;font-size:22px;font-weight:700}
+.keuken-meter{position:relative;width:90%;height:18px;margin:8px auto;border:2px solid #111;border-radius:12px;background:linear-gradient(90deg,#d62828 0 39%,#2a9d4b 39% 61%,#d62828 61%);overflow:hidden}
+.keuken-naald{position:absolute;top:-2px;left:0;width:8px;height:20px;border:2px solid #111;border-radius:5px;background:#fff;animation:keukenTiming 1200ms linear infinite}
+@keyframes keukenTiming{to{left:calc(100% - 8px)}}
+.keuken-ingrediënten{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:94%;margin:8px auto}
+.keuken-ingrediënt{min-height:110px;margin:0;padding:8px;font-size:19px;white-space:normal;touch-action:none}
+.keuken-ingrediënt span{display:block;font-size:36px}
+.keuken-ingrediënt small{display:block;margin-top:4px;font-size:14px}
+.keuken-actiestap{margin:8px auto;padding:10px;border:3px solid #fff;border-radius:14px;background:#1f7a4a;font-size:26px;font-weight:700}
+.keuken-roer{display:flex;align-items:center;justify-content:center;width:min(46vmin,170px);height:min(46vmin,170px);margin:8px auto;border:5px solid #fff;border-radius:50%;background:#c66b32;font-size:64px;touch-action:none}
+.keuken-sabotage{display:flex;align-items:center;justify-content:center;gap:10px;width:90%;margin:8px auto;padding:10px;border-radius:12px;background:#102a43;font-weight:700}
+.keuken-sabotage input{width:auto;padding:0;transform:scale(1.4)}
+.keuken-hulp{margin:8px auto;padding:10px;border:2px solid #fff8;border-radius:14px;background:#102a43;font-size:17px}
+.keuken-hulp p{margin:6px}
+.keuken-timer{margin:6px auto;padding:8px;border-radius:12px;background:#173d63;font-size:18px;font-weight:700}
+.keuken-stem{display:block;width:90%;margin:6px auto}
+#app.kerst::before,#app.kerst::after{content:"";position:fixed;inset:-80px;z-index:8;pointer-events:none;opacity:.45;background-image:radial-gradient(circle,#fff 1px,transparent 1.7px),radial-gradient(circle,#fff 1.5px,transparent 2.2px);background-size:80px 80px,130px 130px;background-position:0 0,40px 30px;animation:kerstSneeuw 12s linear infinite}
+#app.kerst::after{opacity:.25;background-size:110px 110px,170px 170px;animation-duration:19s}
+@keyframes kerstSneeuw{to{background-position:0 480px,40px 510px}}
+@media (prefers-reduced-motion:reduce){#app.kerst::before,#app.kerst::after{animation:none}}
+@media (orientation:landscape){
+ #kop{padding:calc(6px + env(safe-area-inset-top,0px)) 60px 6px}
+ #vlak{top:calc(38px + env(safe-area-inset-top,0px));bottom:calc(52px + env(safe-area-inset-bottom,0px))}
+ .raster{grid-template-columns:repeat(4,1fr)}
+ .reus{padding:12px;font-size:24px;margin:5px auto}
+ #bord{width:auto;height:calc(100vh - 155px);min-height:120px}
+ #vlak p{margin:3px}
+ #chat{bottom:calc(4px + env(safe-area-inset-bottom,0px));padding:6px 16px}
+ #bord + br{display:none}
+ #wis{position:absolute;right:10px;top:40%}
+ #menu{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+ #menu .tabs{margin-right:56px}
+ .lijstje{grid-template-columns:1fr 1fr}
+ .lijstje.vier{grid-template-columns:repeat(4,1fr)}
+ .doelvlak button{height:52px}
+ #stick{bottom:calc(2% + env(safe-area-inset-bottom,0px));width:56vmin;height:56vmin}
+ #actie{bottom:calc(8% + env(safe-area-inset-bottom,0px));width:46vmin;height:46vmin}
+}
+</style></head><body><div id="app"></div><noscript>Priem Party werkt alleen met JavaScript ingeschakeld.</noscript><script src="game-rules.js?v=avatars1"></script><script src="game-connections.js?v=avatars1"></script><script src="game-extra.js?v=avatars1"></script><script>
+"use strict";
+const app = document.getElementById("app");
+// iPhone zoomt anders in bij snel tikken of knijpen
+document.addEventListener("touchend", e => { if (!e.target.closest("input,form,button:not(#actie)")) e.preventDefault(); }, { passive: false });
+for (const soort of ["dblclick", "gesturestart", "gesturechange"]) document.addEventListener(soort, e => e.preventDefault(), { passive: false });
+const $ = id => document.getElementById(id);
+const kamer = new URLSearchParams(location.search).get("id");
+const EMOTES = ["😂", "😡", "🔥", "💀", "👑", "🤡", "EZ"];
+const AVATARS = ["😎", "🤠", "🦊", "🐸", "🐼", "🦄", "🐙", "👻", "🐵", "🦖", "🐧", "🐯", "🦉", "🐲", "🥷", "🧙"];
+const metAvatar = p => (p.avatar ? p.avatar + " " : "") + p.naam;
+const STICK = ["sumo", "spoor", "bom", "munt", "rendier"];
+/* Spellen die alleen zichtbaar en speelbaar zijn in de testmodus (instellingen → opties). */
+const TESTSPELLEN = ["zwaard", "spoor", "keuken"];
+const SPELLEN = {
+  sumo:    { naam: "Sumo", actie: "STOOT", duur: 60, min: 2, kleur: "#e76f51", uitleg: "Duw de anderen uit de ring. Knop = stoot." },
+  spoor:   { naam: "Spoorgevecht", actie: "TURBO", duur: 60, min: 2, kleur: "#8e5cd9", uitleg: "Raak geen spoor of muur. Knop = turbo." },
+  bom:     { naam: "Bommetje", actie: "SPRINT", duur: 90, min: 2, kleur: "#d62839", uitleg: "Tik iemand aan om de bom door te geven. Knop = sprint." },
+  munt:    { naam: "Muntenjacht", actie: "SPRINT", duur: 30, min: 2, kleur: "#c98300", uitleg: "Raap munten. Sprint tegen iemand om te stelen." },
+  zwaard:  { naam: "Lichtzwaard", duur: 45, min: 2, kleur: "#0b8fb3", uitleg: "Zwaai je gsm en hak de woorden. Raak geen BOM." },
+  freeze:  { naam: "Freeze", duur: 60, min: 2, kleur: "#c2378f", uitleg: "Schud om te lopen. Kijkt de pop? Sta STIL!" },
+  schreeuw:{ naam: "Schreeuwraket", duur: 40, min: 2, kleur: "#4361ee", uitleg: "Roep of blaas je raket naar de maan." },
+  teken:   { naam: "Teken en raad", duur: 0, min: 2, kleur: "#00897b", uitleg: "Eén tekent op de gsm, de rest typt wat het is." },
+  penalty: { naam: "Penaltyduel", duur: 0, min: 2, kleur: "#5c7c2f", uitleg: "Kies in het geheim waar je trapt of duikt." },
+  saboteur:{ naam: "Saboteur", duur: 0, min: 3, kleur: "#555b6e", uitleg: "Bouw samen de raket. Eén van jullie saboteert!" },
+  keuken:  { naam: "Keukenchaos: Wie deed het?", duur: 0, min: 3, max: 8, kleur: "#d95d39", uitleg: "Iedereen krijgt een eigen opdracht op zijn telefoon. Kook samen en ontmasker de saboteur — of bewijs dat er geen is." },
+  rendier: { naam: "Rendier Rally", actie: "SPRINT", duur: 60, min: 2, kleur: "#7c2d12", uitleg: "Stuur met joystick. Gouden cadeau = 3 punten; sneeuwpoppen kosten er 1." }
+};
+Object.assign(SPELLEN, GameExtra.SPELLEN);
+/* Uitleg in drie korte stappen per spel; getoond op het grote scherm en op de gsm voor "Ik snap het". */
+const STAPPEN = {
+  sumo: ["Beweeg je bolletje met de joystick op je gsm.", "Tik op STOOT om anderen de ring uit te duwen.", "Wie als laatste in de ring staat wint. Is de tijd om, dan wint wie het dichtst bij het midden staat."],
+  spoor: ["Stuur met de joystick. Je laat een spoor achter je.", "Raak je een muur of een spoor, dan ben je uit. Tik op TURBO voor een sprintje.", "De laatste die overblijft wint."],
+  bom: ["Beweeg met de joystick. Eén speler heeft de bom.", "Wie de bom heeft, raakt een ander aan om hem door te geven. Tik op SPRINT om sneller te zijn.", "Na een tijdje ontploft de bom: wie hem dan heeft, is uit. De laatste overlevende wint."],
+  munt: ["Beweeg met de joystick en raap zoveel mogelijk munten.", "Tik op SPRINT tegen iemand aan om munten van hem te stelen.", "Na 30 seconden wint wie de meeste munten heeft."],
+  zwaard: ["Houd je gsm plat, bovenkant naar het scherm, en zwaai om te richten. Lukt dat niet? Tik een vak.", "Hak de woorden die omhoog komen.", "Raak de BOM niet! Wie na 45 seconden de meeste punten heeft, wint."],
+  freeze: ["Schud je gsm om vooruit te lopen (of tik op de knop als schudden niet werkt).", "Kijkt de pop naar jou? Houd je gsm dan STIL, anders begin je opnieuw.", "Wie het eerst bovenaan is, wint."],
+  schreeuw: ["Zet je microfoon aan als dat gevraagd wordt.", "Roep of blaas zo hard je kunt: dan stijgt jouw raket.", "Wie als eerste de maan bereikt, of na 40 seconden het hoogst staat, wint."],
+  teken: ["Eén speler krijgt een woord en tekent het op zijn gsm.", "De anderen typen zo snel mogelijk wat het is.", "Goed geraden geeft punten. Wie na alle rondes de meeste heeft, wint."],
+  penalty: ["Telkens trapt één speler en duikt een andere.", "Kies in het geheim een van de 6 vakken: de trapper waar hij schiet, de keeper waar hij duikt.", "Wie na alle rondes de meeste punten heeft, wint."],
+  saboteur: ["Houd de knop vast om je geheime rol te zien: bouwer of saboteur.", "Om de beurt tik je als de streep in het groen staat. De saboteur mist expres, maar niet te opvallend.", "Stem de saboteur eruit. Is de raket af of is hij weg, dan winnen de bouwers; anders wint hij."],
+  rendier: ["Stuur met de joystick. Tik op SPRINT voor een snelle ruk.", "Gouden cadeaus geven 3 punten, sneeuwpoppen kosten 1 punt. Op ijs glij je door.", "Wie na 60 seconden de meeste punten heeft, wint."],
+  ritme: ["Er zijn drie kleuren. Noten schuiven naar een lijn.", "Tik de knop met de juiste kleur precies als de noot op de lijn valt.", "Wie aan het einde de meeste goede tikken heeft, wint."],
+  stopwatch: ["Op het grote scherm staat een tijd, bijvoorbeeld 7 seconden.", "Tik op STOP precies als je denkt dat die tijd voorbij is.", "Er zijn 3 rondes. Wie het dichtst bij de tijd zit, scoort het meest."],
+  touw: ["Je zit in een ploeg: blauw trekt naar links, roze naar rechts.", "Tik zo snel je kunt om het touw naar jouw kant te trekken.", "Is het touw aan jouw kant, of staat het na 25 seconden dichter bij jou, dan wint jouw ploeg."],
+  katapult: ["Als het jouw beurt is: sleep op je gsm naar achteren om te richten.", "Laat los om te schieten.", "Sloop zoveel mogelijk van de toren. Wie de meeste blokken raakt, wint."],
+  geheugen: ["Kijk goed naar de kleuren die oplichten.", "Tik ze daarna na in dezelfde volgorde.", "Eén fout en je ligt eruit. De rij wordt steeds langer; de laatste die overblijft wint."]
+};
+const simpel = t => String(t).normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g, "");
+const laadScript = src => new Promise((resolve, reject) => {
+  const s = document.createElement("script"); s.src = src; s.onload = resolve; s.onerror = reject; document.head.append(s);
+});
+async function laadBibliotheek(lokaal, extern) {
+  try { await laadScript(lokaal); }
+  catch (e) { await laadScript(extern); }
+}
+/* Verbindingsservers (Metered TURN + STUN). Staat open in de code, dus alleen een gratis relay-account. */
+const METERED_USER = "a6397ddd6cb8716b24c94814", METERED_PASS = "oKLXT4jI6YG5kQPm";
+const METERED_ALLES = [
+  { urls: "stun:stun.relay.metered.ca:80" },
+  { urls: "turn:global.relay.metered.ca:80", username: METERED_USER, credential: METERED_PASS },
+  { urls: "turn:global.relay.metered.ca:80?transport=tcp", username: METERED_USER, credential: METERED_PASS },
+  { urls: "turn:global.relay.metered.ca:443", username: METERED_USER, credential: METERED_PASS },
+  { urls: "turns:global.relay.metered.ca:443?transport=tcp", username: METERED_USER, credential: METERED_PASS }
+];
+const METERED_TCP = [
+  { urls: "turn:global.relay.metered.ca:443", username: METERED_USER, credential: METERED_PASS },
+  { urls: "turns:global.relay.metered.ca:443?transport=tcp", username: METERED_USER, credential: METERED_PASS }
+];
+const PEERJS_TURN = { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], username: "peerjs", credential: "peerjsp" };
+const STANDAARD_ICE = [{ urls: "stun:stun.l.google.com:19302" }, ...METERED_ALLES, PEERJS_TURN];
+async function start() {
+  try {
+    await Promise.all([
+      window.Peer ? Promise.resolve() : laadBibliotheek("vendor/peerjs.min.js", "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"),
+      window.QRCode ? Promise.resolve() : laadBibliotheek("vendor/qrcode.min.js", "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js")
+    ]);
+  } catch (e) {
+    app.textContent = "Kon niet laden. Controleer je internet en herlaad.";
+    return;
+  }
+  if (kamer) gsm(); else laptop();
+}
+start();
+
+/* ================= GSM ================= */
+function gsm() {
+  let peer, conn, st = null, sleutel = "", naam = "", weg = false, nul, hoek, laatstZw = 0, laatstSchud = 0, mic = null, latentie = null, laatstePong = 0, strategie = 0;
+  /* Verbindingswegen die de gsm om de beurt probeert als de vorige niet lukt:
+     0 = alles samen (direct als het kan, anders via Metered/PeerJS TURN),
+     1 = alleen via Metered TURN (UDP/TCP), 2 = alleen via Metered op poort 443 (TCP/TLS),
+     3 = standaard van PeerJS. */
+  const STRATEGIEEN = [
+    { config: { iceServers: STANDAARD_ICE } },
+    { config: { iceTransportPolicy: "relay", iceServers: METERED_ALLES } },
+    { config: { iceTransportPolicy: "relay", iceServers: METERED_TCP } },
+    undefined
+  ];
+  let schermSlot = null, schermSlotAanvragen = false, laatsteKeukenWissel = 0, keukenTicker = null;
+  let id = "";
+  try { id = sessionStorage.getItem("partyid") || ""; } catch (e) {}
+  if (!id) { id = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem("partyid", id); } catch (e) {} }
+  const stuur = d => { if (conn && conn.open) conn.send(d); };
+  const toonVerbinding = bericht => {
+    const el = $("netwerkStatus");
+    if (!el) return;
+    el.textContent = bericht;
+    el.hidden = !bericht;
+  };
+  let zwaardTikBediening = false;
+  let avatar = AVATARS[Math.random() * AVATARS.length | 0];
+  try { const bewaard = sessionStorage.getItem("partyavatar"); if (AVATARS.includes(bewaard)) avatar = bewaard; } catch (e) {}
+  app.innerHTML = '<p style="font-size:34px;font-weight:700;margin:14px 0 6px">PRIEM PARTY</p><div id="grootAvatar" style="font-size:84px;line-height:1.1" aria-hidden="true"></div><p style="margin:2px 0 8px">Kies je figuurtje</p><div id="avatars" role="radiogroup" aria-label="Kies je figuurtje" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:90%;margin:0 auto 10px"></div><input id="naam" maxlength="10" placeholder="Je naam"><button class="breed" id="ga">Meedoen</button>';
+  const toonAvatars = () => {
+    $("grootAvatar").textContent = avatar;
+    $("avatars").querySelectorAll("button").forEach(b => { const aan = b.textContent === avatar; b.setAttribute("aria-checked", aan); b.style.background = aan ? "#ffd93d" : "#fff"; });
+  };
+  for (const a of AVATARS) {
+    const b = document.createElement("button");
+    b.textContent = a; b.setAttribute("role", "radio"); b.setAttribute("aria-label", "Figuurtje " + a);
+    b.style.cssText = "margin:0;padding:6px 0;font-size:34px;line-height:1.2";
+    b.onclick = () => { avatar = a; try { sessionStorage.setItem("partyavatar", a); } catch (e) {} toonAvatars(); };
+    $("avatars").append(b);
+  }
+  toonAvatars();
+  $("ga").onclick = () => {
+    naam = $("naam").value.trim() || "Speler";
+    app.innerHTML = '<div id="kop">Verbinden...</div><div id="netwerkStatus" role="status" aria-live="polite" hidden></div><div id="vlak"></div><div id="uitslag"></div><div id="menu"></div><button id="tandwiel" hidden>⚙️</button><div id="emotes"></div><button id="chat">💬 Chat</button>';
+    EMOTES.forEach((t, i) => {
+      const b = document.createElement("button"); b.textContent = t;
+      b.onclick = () => { stuur({ emote: i }); $("emotes").style.display = "none"; };
+      $("emotes").append(b);
+    });
+    $("chat").onclick = () => $("emotes").style.display = $("emotes").style.display === "grid" ? "none" : "grid";
+    $("tandwiel").onclick = () => { const m = $("menu"); m.style.display = m.style.display === "block" ? "none" : "block"; $("tandwiel").textContent = m.style.display === "block" ? "✖" : "⚙️"; };
+    verbind();
+    houdSchermAan();
+  };
+
+  function houdSchermAan() {
+    if (!navigator.wakeLock || document.hidden || schermSlot || schermSlotAanvragen) return;
+    schermSlotAanvragen = true;
+    navigator.wakeLock.request("screen").then(slot => {
+      schermSlot = slot;
+      slot.addEventListener("release", () => { if (schermSlot === slot) schermSlot = null; });
+    }).catch(() => {}).finally(() => { schermSlotAanvragen = false; });
+  }
+
+  const sensoren = {
+    zwaard: { api: window.DeviceOrientationEvent, aan: GameRules.sensorBeschikbaar(window.DeviceOrientationEvent) && !window.DeviceOrientationEvent.requestPermission },
+    freeze: { api: window.DeviceMotionEvent, aan: GameRules.sensorBeschikbaar(window.DeviceMotionEvent) && !window.DeviceMotionEvent.requestPermission }
+  };
+  const bewegingsFouten = {
+    zwaard: sensoren.zwaard.api ? "" : "Bewegingssensor niet beschikbaar; gebruik de aanraakbediening.",
+    freeze: sensoren.freeze.api ? "" : "Bewegingssensor niet beschikbaar; gebruik de tikbediening."
+  };
+  const metBeweging = spel => spel === "zwaard" || spel === "freeze";
+  function vraagBeweging(spel) {
+    const sensor = sensoren[spel];
+    if (sensor.aan) return;
+    if (!sensor.api) { bouw(); pas(); return; }
+    Promise.resolve(sensor.api.requestPermission ? sensor.api.requestPermission() : "granted")
+      .then(toestemming => {
+        sensor.aan = toestemming === "granted";
+        bewegingsFouten[spel] = sensor.aan ? "" : "Geen toestemming gekregen. Je kunt de aanraakbediening gebruiken.";
+        bouw(); pas();
+      })
+      .catch(() => { bewegingsFouten[spel] = "Toestemming aanvragen is niet gelukt. Probeer de aanraakbediening."; bouw(); pas(); });
+  }
+
+  function verbind() {
+    if (weg) return;
+    const vorigePeer = peer;
+    peer = null;
+    conn = null;
+    if (vorigePeer) vorigePeer.destroy();
+    laatstePong = 0;
+    peer = new Peer(STRATEGIEEN[strategie]);
+    const mijn = peer;
+    let opnieuwTimer, antwoordTimer;
+    const opnieuw = (bericht, relayFailure = false) => {
+      if (mijn !== peer || weg || opnieuwTimer) return;
+      if (relayFailure) strategie = (strategie + 1) % STRATEGIEEN.length;
+      toonVerbinding(bericht || "Verbinding weg, ik probeer opnieuw...");
+      opnieuwTimer = setTimeout(() => { opnieuwTimer = null; if (mijn === peer) verbind(); }, 2000);
+    };
+    const te = setTimeout(() => {
+      if (mijn !== peer || (conn && conn.open)) return;
+      opnieuw(mijn.open ? "Verbinden met de spelleider niet gelukt (stap 2, weg " + (strategie + 1) + " van " + STRATEGIEEN.length + "), ik probeer opnieuw..." : "Verbinden met de PeerJS-server niet gelukt (stap 1), ik probeer opnieuw...", !!conn);
+    }, 8000);
+    peer.on("error", e => opnieuw("Verbindingsfout (" + ((e && e.type) || "onbekend") + (peer.open ? ", stap 2" : ", stap 1") + "), ik probeer opnieuw...", !!conn));
+    peer.on("open", () => {
+      const k = peer.connect(kamer); conn = k;
+      k.on("open", () => {
+        laatstePong = Date.now();
+        clearTimeout(te); stuur({ hallo: { naam, id, avatar } });
+        antwoordTimer = setTimeout(() => opnieuw("Geen antwoord van de spelleider, ik probeer opnieuw...", true), 10000);
+      });
+      k.on("close", () => { clearTimeout(antwoordTimer); opnieuw(undefined, true); });
+      k.on("error", () => { clearTimeout(antwoordTimer); opnieuw("Verbindingsfout, ik probeer opnieuw...", true); });
+      k.on("data", d => {
+        if (k !== conn) return;
+        if (d && d.s) clearTimeout(antwoordTimer);
+        ontvang(d);
+      });
+    });
+  }
+  setInterval(() => {
+    if (!conn || !laatstePong) return;
+    const leeftijd = Date.now() - laatstePong;
+    const status = laatstePong ? GameRules.connectionStatus(leeftijd, conn.open) : null;
+    if (status === "weg") toonVerbinding("Verbinding weg, ik probeer opnieuw te verbinden...");
+    else if (status === "traag") toonVerbinding("Trage verbinding, probeer dichter bij de wifi te gaan staan.");
+    if (GameRules.heartbeatExpired(leeftijd)) {
+      opnieuw("Geen reactie van de spelleider, ik probeer opnieuw...", true);
+      return;
+    }
+    if (!conn.open) return;
+    stuur({ ping: Date.now() });
+  }, 3000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !naam || weg) return;
+    houdSchermAan();
+    if (!(conn && conn.open)) verbind();
+  });
+
+  function ontvang(d) {
+    if (d.pong != null) {
+      laatstePong = Date.now();
+      latentie = Math.max(0, Date.now() - d.pong);
+      toonVerbinding(latentie >= 500 ? "Zwakke verbinding (" + latentie + " ms)" : latentie >= 180 ? "Trage verbinding (" + latentie + " ms)" : "");
+      return;
+    }
+    if (d.weg) { weg = true; app.innerHTML = '<p style="margin-top:30vh;font-size:24px">' + (d.weg === "kick" ? "De spelleider heeft je uit de kamer gezet." : d.weg === "slot" ? "De kamer is op slot." : "De kamer is vol.") + "</p>"; return; }
+    if (d.uitslag) {
+      const u = d.uitslag, el = $("uitslag");
+      el.innerHTML = "<b>" + (u.won ? "👑" : u.gelijk ? "🤝" : "😵") + "</b><div>" + (u.won ? "GEWONNEN!" : u.gelijk ? "Gelijkspel" : "Verloren") + "</div><div>" + u.punten + (u.punten === 1 ? " punt" : " punten") + " in totaal</div>";
+      el.style.display = "flex"; return;
+    }
+    if (!d.s) return;
+    st = d.s;
+    app.classList.toggle("kerst", !!st.kerst);
+    if (st.spel !== "keuken" || st.scherm !== "spel") laatsteKeukenWissel = 0;
+    else if (st.view && st.view.wisselNr > laatsteKeukenWissel) {
+      laatsteKeukenWissel = st.view.wisselNr;
+      if (navigator.vibrate) navigator.vibrate([110, 50, 110]);
+    }
+    $("kop").textContent = (st.leider ? "⭐ " : "") + (st.avatar ? st.avatar + " " : "") + st.naam + (st.leider ? " · spelleider" : "");
+    $("kop").style.color = st.kleur;
+    if (st.scherm !== "einde") $("uitslag").style.display = "none";
+    // spelleidersmenu alleen tussen de spellen
+    const inMenu = st.leider && st.scherm === "lobby";
+    $("tandwiel").hidden = !inMenu;
+    if (!inMenu) { $("menu").style.display = "none"; $("tandwiel").textContent = "⚙️"; }
+    else tekenMenu();
+    const nieuw = JSON.stringify([st.scherm, st.spel, st.view, st.leider, st.modus, st.botAantal, st.maxBots, st.scherm === "lobby" && [st.aantal, st.uit]]);
+    if (nieuw !== sleutel) { sleutel = nieuw; bouw(); pas(); }
+  }
+
+  function knop(ouder, label, doe, klas) {
+    const b = document.createElement("button"); b.textContent = label; if (klas) b.className = klas; b.onclick = doe; ouder.append(b); return b;
+  }
+  function voegTekst(ouder, tekst, groot) {
+    const p = document.createElement("p"); p.textContent = tekst; if (groot) p.style.fontSize = groot + "px"; ouder.append(p); return p;
+  }
+  const cmd = (c, arg) => stuur({ cmd: c, arg });
+
+  // verkleint een scherm tot het past
+  function pas() {
+    for (const el of [$("vlak"), $("menu")]) {
+      if (!el) continue;
+      const kinderen = [...el.children].filter(k => !["stick", "actie", "bord"].includes(k.id));
+      let z = 1; kinderen.forEach(k => k.style.zoom = 1);
+      if ($("bord") && el.id === "vlak") continue;
+      while (el.clientHeight && el.scrollHeight > el.clientHeight + 1 && z > 0.45) { z -= 0.05; kinderen.forEach(k => k.style.zoom = z); }
+    }
+  }
+  const pasNaSchermWijziging = () => setTimeout(pas, 150);
+  addEventListener("resize", pasNaSchermWijziging);
+  addEventListener("orientationchange", pasNaSchermWijziging);
+  let tab = "spelers";
+  function tekenMenu() {
+    const m = $("menu"); m.innerHTML = "";
+    const tabs = document.createElement("div"); tabs.className = "tabs"; m.append(tabs);
+    for (const [k, t] of [["spelers", "👥 Spelers"], ["spellen", "🎮 Spellen"], ["opties", "⚙️ Opties"]]) knop(tabs, t, () => { tab = k; tekenMenu(); }, tab === k ? "aan" : "");
+    const l = document.createElement("div"); l.className = "lijstje" + (tab === "spellen" ? " vier" : ""); m.append(l);
+    if (tab === "spelers") for (const p of st.spelers) {
+      const r = document.createElement("div"); r.className = "rij";
+      const n = document.createElement("span"); n.textContent = p.naam; n.style.color = p.kleur; r.append(n);
+      if (p.ik) n.textContent += " (jij)";
+      else {
+        knop(r, "⭐ Leider", () => cmd("leider", p.id));
+        knop(r, "Kick", function () { if (this.dataset.zeker) cmd("kick", p.id); else { this.dataset.zeker = 1; this.textContent = "Zeker?"; } });
+      }
+      l.append(r);
+    }
+    if (tab === "spellen") for (const [k, sp] of Object.entries(SPELLEN).filter(([k]) => (st.kerst || k !== "rendier") && (st.test || !TESTSPELLEN.includes(k)))) {
+      const aan = !st.uit.includes(k);
+      knop(l, (aan ? "✅ " : "❌ ") + sp.naam, () => cmd("wissel", k), aan ? "" : "af");
+    }
+    if (tab === "opties") {
+      knop(l, st.kerst ? "🎄 Kerstmodus aan" : "🎄 Kerstmodus uit", () => cmd("kerst"));
+      knop(l, st.test ? "🧪 Testmodus aan" : "🧪 Testmodus uit", () => cmd("test"));
+      knop(l, st.slot ? "🔒 Kamer op slot" : "🔓 Kamer open", () => cmd("slot"));
+      knop(l, st.modus === "solo" ? "👤 Solo (wissel)" : "👥 Multiplayer (wissel)", () => cmd(st.modus === "solo" ? "multi" : "solo"));
+      const botRij = document.createElement("div"); botRij.className = "rij"; l.append(botRij);
+      const minderBots = knop(botRij, "−", () => cmd("bots", -1));
+      minderBots.disabled = st.botAantal <= (st.modus === "solo" ? 1 : 0);
+      const botLabel = document.createElement("span"); botLabel.textContent = "🤖 Bots: " + st.botAantal; botRij.append(botLabel);
+      const meerBots = knop(botRij, "+", () => cmd("bots", 1));
+      meerBots.disabled = st.botAantal >= st.maxBots;
+      knop(l, "🤖 Moeilijkheid: " + st.niveau, () => cmd("niveau"));
+      knop(l, "🏆 Toernooi: " + st.lengte + " spellen", () => cmd("lengte"));
+      knop(l, st.chat ? "💬 Chat aan" : "🔇 Chat uit", () => cmd("chat"));
+      knop(l, st.geluid ? "🔊 Geluid aan" : "🔈 Geluid uit", () => cmd("geluid"));
+      knop(l, "Scores wissen", () => cmd("reset"));
+    }
+    pas();
+  }
+
+  function bouw() {
+    if (keukenTicker) { clearInterval(keukenTicker); keukenTicker = null; }
+    const v = $("vlak"), w = st.view || {}; v.innerHTML = ""; nul = null;
+    const zeg = (t, groot) => voegTekst(v, t, groot);
+    $("chat").hidden = !st.chat;
+    if (st.scherm === "lobby") {
+      if (latentie != null) zeg(latentie < 180 ? "📶 Goede verbinding (" + latentie + " ms)" : latentie < 500 ? "📶 Trage verbinding (" + latentie + " ms)" : "📶 Zwakke verbinding (" + latentie + " ms)", 18);
+      if (st.netwerk) st.netwerk.forEach(q => zeg((q.status === "verbonden" ? "🟢 " : q.status === "verbinding weg" ? "🔴 " : "🟠 ") + q.naam + ": " + q.status, 16));
+      if (!st.leider) return zeg("Wachten tot " + st.leiderNaam + " een spel kiest...", 24);
+      if (!st.modus) { zeg("Hoe wil je spelen?", 24); knop(v, "👤 Solo (tegen de robot)", () => cmd("solo"), "breed reus"); knop(v, "👥 Multiplayer", () => cmd("multi"), "breed reus"); return; }
+      const g = document.createElement("div"); g.className = "raster"; v.append(g);
+      knop(g, "🏆 Toernooi", () => cmd("toernooi"));
+      for (const [k, s] of Object.entries(SPELLEN).filter(([k]) => !st.uit.includes(k))) {
+        const deelnemers = (st.modus === "solo" ? 1 : st.aantal) + st.botAantal;
+        const genoeg = deelnemers >= s.min && (s.max == null || deelnemers <= s.max);
+        const grens = deelnemers < s.min ? " (min. " + s.min + " · nu " + deelnemers + ")" :
+          s.max != null && deelnemers > s.max ? " (max. " + s.max + " · nu " + deelnemers + ")" : "";
+        const b = knop(g, s.naam + grens, () => cmd("start", k));
+        b.disabled = !genoeg; if (!genoeg) b.style.opacity = .45;
+      }
+      return;
+    }
+    if (st.leider) knop(v, "Stop spel", () => cmd("menu"));
+    if (st.scherm === "einde") {
+      if (st.spel === "keuken" && w.type === "keukenUitslag") return bouwKeukenUitslag(v, w);
+      return zeg("Kijk naar het grote scherm!", 24);
+    }
+    const spel = SPELLEN[st.spel];
+    if (st.scherm === "uitleg") {
+      zeg(spel.naam, 30).style.margin = "4px";
+      if (w.type !== "kijk" || w.meedoen) {
+        const stip = document.createElement("div"); stip.className = "stip"; stip.style.background = st.kleur; v.append(stip);
+        zeg("Dat ben jij!", 24).style.margin = "4px";
+        if (st.spel === "keuken") {
+          const hulp = document.createElement("div"); hulp.className = "keuken-hulp";
+          [
+            "1. Alles wat je nodig hebt staat op je telefoon. Iedereen krijgt een andere opdracht.",
+            "2. SNIJDEN: tik of swipe het juiste ingrediënt omhoog. ROEREN: draai met je vinger een grote cirkel over de lepel.",
+            "3. Doe je eigen opdracht wanneer de naald GROEN is. Bij de stemming tik je op een naam of op ‘Geen saboteur’."
+          ].forEach(tekst => { const regel = document.createElement("p"); regel.textContent = tekst; hulp.append(regel); });
+          v.append(hulp);
+        } else if (STAPPEN[st.spel]) {
+          const hulp = document.createElement("div"); hulp.className = "keuken-hulp";
+          STAPPEN[st.spel].forEach((tekst, i) => { const regel = document.createElement("p"); regel.textContent = (i + 1) + ". " + tekst; hulp.append(regel); });
+          v.append(hulp);
+        } else zeg(spel.uitleg, 20);
+        if (st.spel === "keuken" && w.rolLabel) {
+          zeg(w.rolLabel, 20);
+          zeg(w.saboteur
+            ? "Jouw geheime doel: laat opdrachten mislukken. Vink op je telefoon ‘Saboteer deze actie’ aan vóór je actie."
+            : "Jouw doel: voer de opdrachten goed uit en ontdek na het koken wie de saboteur is.", 17);
+        }
+        if (w.klaar) zeg("✅ Wachten op de anderen...", 22);
+        else knop(v, "👍 Ik snap het", () => stuur({ snap: 1 }), "breed reus");
+      }
+    }
+    if (w.type === "kijk" && !w.meedoen) return zeg(w.tekst || "Kijk naar het grote scherm!", 24);
+    if (w.type === "rol") {
+      zeg("Houd de knop vast om stiekem je rol te zien. Laat niemand meekijken!");
+      const b = knop(v, "👀 Mijn rol", null, "breed reus");
+      const toon = () => b.textContent = w.sabo ? "😈 JIJ saboteert! Gebruik 🔧" : "🙂 Jij bouwt. 🔧 = repareren";
+      const verberg = () => b.textContent = "👀 Mijn rol";
+      b.onpointerdown = toon; b.onpointerup = b.onpointercancel = b.onpointerleave = verberg;
+      return;
+    }
+    if (st.scherm === "uitleg") {
+      if (metBeweging(st.spel) && w.meedoen) {
+        const sensor = sensoren[st.spel];
+        if (bewegingsFouten[st.spel]) zeg(bewegingsFouten[st.spel], 16);
+        if (sensor.aan) {
+          const b = knop(v, "✅ Bewegingssensor staat aan", null, "breed");
+          b.disabled = true;
+        } else if (sensor.api) {
+          knop(v, "📱 Zet bewegingssensor aan", () => vraagBeweging(st.spel), "breed");
+        }
+      }
+      if (w.type === "mic") { const b = knop(v, mic ? "🎤 Microfoon staat aan" : "🎤 Zet microfoon aan", () => microfoon(b), "breed"); }
+      return;
+    }
+    if (GameExtra.bouw(v, w, { zeg, knop, stuur })) return;
+    if (w.type === "keuken") return bouwKeuken(v, w);
+    if (w.type === "keukenStem") return bouwKeukenStem(v, w);
+    if (w.type === "keukenUitslag") return bouwKeukenUitslag(v, w);
+    if (w.type === "stick") return bouwStick(v);
+    if ((w.type === "zwaard" || w.type === "schud") && !sensoren[st.spel].aan) {
+      if (bewegingsFouten[st.spel]) zeg(bewegingsFouten[st.spel], 16);
+      if (sensoren[st.spel].api) knop(v, "📱 Bewegingssensor inschakelen", () => vraagBeweging(st.spel), "breed");
+    }
+    if (w.type === "zwaard") {
+      if (!sensoren.zwaard.aan || zwaardTikBediening) {
+        if (sensoren.zwaard.aan) {
+          knop(v, "↩️ Terug naar bewegingsbediening", () => { zwaardTikBediening = false; bouw(); pas(); }, "breed");
+        }
+        zeg("Tik een vak om je zwaard te richten.", 18);
+        const doelen = ["↖️", "⬆️", "↗️", "⬅️", "🎯", "➡️", "↙️", "⬇️", "↘️"];
+        const raster = document.createElement("div"); raster.className = "doelvlak"; v.append(raster);
+        doelen.forEach((label, i) => {
+          const x = (i % 3 + 0.5) / 3, y = (Math.floor(i / 3) + 0.5) / 3;
+          const b = knop(raster, label, () => stuur({ zw: GameRules.zwaardDoel(w.basis, x, y) }));
+          b.setAttribute("aria-label", "Richt " + label);
+        });
+      } else {
+        zeg("Houd je gsm plat als een afstandsbediening, bovenkant naar het grote scherm.");
+        knop(v, "📱 Gebruik tikbediening", () => { zwaardTikBediening = true; bouw(); pas(); }, "breed");
+        knop(v, "Midden (tik als het afwijkt)", () => nul = hoek, "breed reus");
+      }
+    }
+    if (w.type === "schud") {
+      zeg("SCHUD = lopen", 36); zeg("Pop kijkt = STIL!", 28);
+      knop(v, "Schudden werkt niet? Tik hier", () => stuur({ schud: 14 }), "breed reus");
+    }
+    if (w.type === "mic") {
+      const b = knop(v, mic ? "Roep nu!" : "🎤 Zet microfoon aan", () => microfoon(b), "breed reus");
+    }
+    if (w.type === "teken") bouwTeken(v, w.woord);
+    if (w.type === "raad") {
+      if (w.juist) return zeg("✅ Juist geraden!", 34);
+      zeg("Wat wordt er getekend?", 22);
+      const f = document.createElement("form"), i = document.createElement("input");
+      i.placeholder = "Typ je antwoord"; i.autocomplete = "off"; i.maxLength = 20; f.append(i); v.append(f);
+      knop(f, "Raad!", null, "breed");
+      f.onsubmit = e => { e.preventDefault(); if (i.value.trim()) stuur({ raad: i.value.trim() }); i.value = ""; };
+    }
+    if (w.type === "doel") {
+      zeg(w.rol === "trap" ? "⚽ Waar trap je?" : "🧤 Waar duik je?", 26);
+      const g = document.createElement("div"); g.className = "doelvlak"; v.append(g);
+      for (let n = 0; n < 6; n++) { const b = knop(g, w.keuze === n ? "✔" : "", () => stuur({ kies: n })); b.disabled = w.keuze != null; }
+    }
+    if (w.type === "bouw") {
+      knop(v, "🔨 BOUWEN", () => stuur({ werk: 1 }), "breed reus");
+      const b = knop(v, "🔧", () => { stuur({ sleutel: 1 }); b.disabled = true; b.style.opacity = .3; setTimeout(() => { b.disabled = false; b.style.opacity = 1; }, 4000); }, "breed reus");
+    }
+    if (w.type === "stem") {
+      zeg(w.gestemd ? "Gestemd! Wachten..." : "Wie was de saboteur?", 24);
+      if (!w.gestemd) for (const p of w.wie) knop(v, p.naam, () => stuur({ stem: p.id }), "breed");
+    }
+  }
+
+  function bouwStick(v) {
+    v.insertAdjacentHTML("beforeend", '<div id="stick"><div id="knop"></div></div><button id="actie"></button>');
+    $("actie").textContent = SPELLEN[st.spel].actie;
+    const stick = $("stick"), bol = $("knop"), actie = $("actie");
+    let vinger = null, laatst = 0;
+    const beweeg = e => {
+      if (e.pointerId !== vinger) return;
+      const r = stick.getBoundingClientRect();
+      let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
+      let l = Math.hypot(x, y);
+      if (l < 0.12) { x = 0; y = 0; l = 0; }
+      else { l = Math.max(1, (l - 0.12) / 0.88); x = x / Math.hypot(x, y) * l; y = y / Math.hypot(x, y) * l; }
+      bol.style.transform = `translate(${Math.max(-60, Math.min(60, x * 60))}%,${Math.max(-60, Math.min(60, y * 60))}%)`;
+      if (Date.now() - laatst > 25) { laatst = Date.now(); stuur({ j: [x, y] }); }
+    };
+    const los = e => { if (e.pointerId !== vinger) return; vinger = null; bol.style.transform = ""; stuur({ j: [0, 0] }); };
+    stick.onpointerdown = e => { vinger = e.pointerId; stick.setPointerCapture(vinger); beweeg(e); };
+    stick.onpointermove = beweeg; stick.onpointerup = stick.onpointercancel = los;
+    actie.onpointerdown = () => {
+      if (actie.classList.contains("moe")) return;
+      stuur({ a: 1 }); actie.classList.add("moe");
+      setTimeout(() => actie.classList.remove("moe"), st.spel === "rendier" ? 1500 : 650);
+    };
+  }
+
+  function bouwKeuken(v, w) {
+    const rol = document.createElement("div"); rol.className = "keuken-rol"; rol.textContent = w.rolLabel; v.append(rol);
+    if (w.event === "stroom") voegTekst(v, "⚡ Stroompanne! Blijf doorgaan met koken.", 17);
+    else if (w.event === "wissel") voegTekst(v, "🔄 Postwissel! De volgende opdracht verandert.", 17);
+    if (w.vip) voegTekst(v, "⭐ VIP-bestelling: dit gerecht telt dubbel.", 17);
+    const timer = document.createElement("p"); timer.className = "keuken-timer"; v.append(timer);
+    const ontvangenOp = Date.now();
+    const updateTimer = () => {
+      const rondeSeconden = Math.max(0, Math.ceil((w.rondeMs - (Date.now() - ontvangenOp)) / 1000));
+      const taakSeconden = Math.max(0, Math.ceil((w.taakMs - (Date.now() - ontvangenOp)) / 1000));
+      const ronde = Math.floor(rondeSeconden / 60) + ":" + String(rondeSeconden % 60).padStart(2, "0");
+      timer.textContent = (w.taak && !w.ingediend ? "⏱ Jouw opdracht: " + taakSeconden + " s · " : "") + "Ronde: " + ronde;
+    };
+    updateTimer(); keukenTicker = setInterval(updateTimer, 250);
+    if (w.ingediend) { voegTekst(v, "✅ In de pan! Wacht op de volgende opdracht.", 22); return; }
+    if (!w.taak) { voegTekst(v, "Je persoonlijke opdracht verschijnt hier vanzelf. Iedereen krijgt een andere taak.", 18); return; }
+    voegTekst(v, "JOUW OPDRACHT · " + w.gerecht + " (" + (w.gerechtNr + 1) + "/5)", 23);
+    voegTekst(v, "Ingrediënt: " + w.emoji + " " + w.ingrediënt, 21);
+    voegTekst(v, "Gerechtvoortgang: " + w.voortgang + "/" + w.doel, 16);
+    const actiestap = document.createElement("div"); actiestap.className = "keuken-actiestap";
+    actiestap.textContent = w.soort === "snijden" ? "🔪 SNIJDEN" : "🥄 ROEREN"; v.append(actiestap);
+    voegTekst(v, w.soort === "snijden" ? "Tik of swipe het JUISTE ingrediënt omhoog." : "Draai met je vinger een grote cirkel over de lepel.", 19);
+    voegTekst(v, "Doe dit wanneer de naald in het GROENE vak staat.", 16);
+    voegTekst(v, "Je hebt 4 seconden. Volg alleen deze opdracht op jouw telefoon.", 15);
+    const meter = document.createElement("div"); meter.className = "keuken-meter";
+    const naald = document.createElement("span"); naald.className = "keuken-naald";
+    naald.style.animationDelay = "-" + (Math.max(0, w.sindsStart || 0) % 1200) + "ms";
+    meter.append(naald); v.append(meter);
+    let saboteer = null;
+    if (w.saboteur) {
+      const label = document.createElement("label"); label.className = "keuken-sabotage";
+      label.append(document.createTextNode("😈 Saboteer deze actie"));
+      saboteer = document.createElement("input"); saboteer.type = "checkbox";
+      label.append(saboteer); v.append(label);
+    }
+    let ingediend = false;
+    const verstuur = keuze => {
+      if (ingediend) return;
+      ingediend = true;
+      stuur({ keukenActie: { taakId: w.taakId, keuze, saboteer: !!saboteer && saboteer.checked } });
+      voegTekst(v, "✅ In de pan! Wacht op de volgende opdracht.", 22);
+    };
+    if (w.soort === "snijden") {
+      const opties = document.createElement("div"); opties.className = "keuken-ingrediënten"; v.append(opties);
+      [[w.emoji, w.ingrediënt], [w.afleiderEmoji, w.afleider]].forEach(([emoji, naam], index) => {
+        const item = knop(opties, "", null, "keuken-ingrediënt");
+        const plaatje = document.createElement("span"); plaatje.textContent = emoji; item.append(plaatje);
+        const ingrediënt = document.createElement("strong"); ingrediënt.textContent = naam; item.append(ingrediënt);
+        const hint = document.createElement("small"); hint.textContent = index === 0 ? "✅ JUIST — tik of swipe omhoog" : "❌ AFLEIDER — niet kiezen"; item.append(hint);
+        item.setAttribute("aria-label", index === 0 ? "Juiste ingrediënt: " + naam : "Afleider: " + naam);
+        item.onclick = () => verstuur(index);
+        let y = null;
+        item.onpointerdown = e => { y = e.clientY; item.setPointerCapture(e.pointerId); };
+        item.onpointerup = e => { if (y != null && y - e.clientY > 35) verstuur(index); y = null; };
+        item.onpointercancel = () => y = null;
+      });
+    } else {
+      const roer = knop(v, "🥄", null, "keuken-roer");
+      roer.setAttribute("aria-label", "Roer in een rondje");
+      let pointer = null, hoek = null, gedraaid = 0;
+      const meetHoek = e => {
+        const r = roer.getBoundingClientRect();
+        return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
+      };
+      roer.onpointerdown = e => { pointer = e.pointerId; hoek = meetHoek(e); gedraaid = 0; roer.setPointerCapture(pointer); };
+      roer.onpointermove = e => {
+        if (e.pointerId !== pointer) return;
+        const nieuw = meetHoek(e), verschil = Math.atan2(Math.sin(nieuw - hoek), Math.cos(nieuw - hoek));
+        gedraaid += Math.abs(verschil); hoek = nieuw;
+      };
+      roer.onpointerup = e => {
+        if (e.pointerId !== pointer) return;
+        if (gedraaid >= Math.PI * 1.5) verstuur(0);
+        else voegTekst(v, "Maak een groter rondje om te roeren.", 18);
+        pointer = null;
+      };
+      roer.onpointercancel = () => pointer = null;
+    }
+  }
+
+  function bouwKeukenStem(v, w) {
+    const rol = document.createElement("div"); rol.className = "keuken-rol"; rol.textContent = w.rolLabel; v.append(rol);
+    voegTekst(v, w.gestemd ? "✅ Stem opgeslagen. Wacht op de onthulling…" : "Tik op de naam van wie je verdenkt. Denk je dat er geen saboteur is? Kies ‘Geen saboteur’.", 20);
+    const timer = document.createElement("p"); timer.className = "keuken-timer"; v.append(timer);
+    const ontvangenOp = Date.now();
+    const updateTimer = () => {
+      const resterend = Math.max(0, Math.ceil((w.stemMs - (Date.now() - ontvangenOp)) / 1000));
+      timer.textContent = "Stemmen: " + w.stemAantal + "/" + w.spelers.length + " · sluit over " + resterend + " s";
+    };
+    updateTimer(); keukenTicker = setInterval(updateTimer, 250);
+    if (w.gestemd) return;
+    for (const speler of w.spelers) knop(v, speler.naam, () => stuur({ keukenStem: speler.id }), "keuken-stem");
+    knop(v, "🙌 Geen saboteur", () => stuur({ keukenStem: "geen" }), "keuken-stem");
+  }
+
+  function bouwKeukenUitslag(v, w) {
+    voegTekst(v, w.fase === "stemOnthullen" ? "🗳️ Dit zijn de stemmen" : w.fase === "rollen" ? "🕵️ De onthulling" :
+      w.fase === "statistiek" ? "📊 Keukenstatistiek" : "🏆 Ronde afgelopen", 25);
+    if (w.fase === "stemOnthullen") {
+      w.stemmen.forEach(p => voegTekst(v, p.naam + ": " + p.aantal + " stem" + (p.aantal === 1 ? "" : "men"), 18));
+      voegTekst(v, "Geen saboteur: " + w.geenStemmen + " stem" + (w.geenStemmen === 1 ? "" : "men"), 18);
+    }
+    if (w.fase === "rollen") voegTekst(v, w.saboteurs.length ? "Saboteur(s): " + w.saboteurs.join(", ") : "Er was geen saboteur!", 21);
+    if (w.fase === "statistiek") {
+      voegTekst(v, w.saboteurs.length ? "Saboteur(s): " + w.saboteurs.join(", ") : "Er was geen saboteur!", 18);
+      voegTekst(v, w.statistiek, 19);
+      voegTekst(v, "Gerechten klaar: " + w.gerechten + "/5 · VIP-gerechten: " + w.vipGerechten, 18);
+    }
+    if (w.fase === "einde") {
+      voegTekst(v, w.winnaar, 21);
+      w.scores.forEach(p => voegTekst(v, p.naam + " — " + p.ronde + " rondepunten · " + p.totaal + " totaal", 17));
+      voegTekst(v, w.statistiek, 16);
+    }
+  }
+
+  function bouwTeken(v, woord) {
+    const p = document.createElement("p"); p.textContent = "Teken: " + woord.toUpperCase(); p.style.cssText = "font-size:26px;font-weight:700;margin:6px"; v.append(p);
+    const c = document.createElement("canvas"); c.id = "bord"; c.width = 400; c.height = 300; v.append(c);
+    const br = document.createElement("br"); v.append(br);
+    const g = c.getContext("2d"); g.lineWidth = 6; g.lineCap = "round";
+    let vorige = null;
+    const punt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+    const lijn = e => {
+      const q = punt(e);
+      if (Math.hypot(q[0] - vorige[0], q[1] - vorige[1]) < 0.01) return;
+      g.beginPath(); g.moveTo(vorige[0] * 400, vorige[1] * 300); g.lineTo(q[0] * 400, q[1] * 300); g.stroke();
+      stuur({ lijn: [...vorige, ...q] }); vorige = q;
+    };
+    c.onpointerdown = e => { c.setPointerCapture(e.pointerId); vorige = punt(e); };
+    c.onpointermove = e => { if (vorige) lijn(e); };
+    c.onpointerup = c.onpointercancel = () => vorige = null;
+    knop(v, "Wis alles", () => { g.clearRect(0, 0, 400, 300); stuur({ wis: 1 }); }).id = "wis";
+  }
+
+  // sensoren: waar wijst de bovenkant van de gsm naartoe, en hoe hard wordt er geschud
+  addEventListener("deviceorientation", e => {
+    if (!sensoren.zwaard.aan || zwaardTikBediening || e.alpha == null) return;
+    hoek = { a: e.alpha, b: e.beta };
+    if (!st || st.scherm !== "spel" || st.spel !== "zwaard") return;
+    if (!nul) nul = hoek;
+    if (Date.now() - laatstZw > 35) { laatstZw = Date.now(); stuur({ zw: [((hoek.a - nul.a + 540) % 360) - 180, hoek.b - nul.b] }); }
+  });
+  addEventListener("devicemotion", e => {
+    const v = e.acceleration;
+    if (!sensoren.freeze.aan || !v || !st || st.scherm !== "spel" || st.spel !== "freeze" || Date.now() - laatstSchud < 110) return;
+    const k = Math.hypot(v.x || 0, v.y || 0, v.z || 0);
+    if (k > 11) { laatstSchud = Date.now(); stuur({ schud: k }); }
+  });
+  async function microfoon(b) {
+    if (mic) return;
+    try {
+      const audio = new (window.AudioContext || window.webkitAudioContext)();
+      const stroom = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const meter = audio.createAnalyser(); meter.fftSize = 512;
+      audio.createMediaStreamSource(stroom).connect(meter); await audio.resume();
+      const data = new Uint8Array(meter.fftSize); b.textContent = "Roep nu!";
+      mic = setInterval(() => {
+        if (!st || st.spel !== "schreeuw" || st.scherm === "lobby" || st.scherm === "einde") { clearInterval(mic); mic = null; stroom.getTracks().forEach(t => t.stop()); audio.close(); return; }
+        meter.getByteTimeDomainData(data);
+        stuur({ vol: Math.min(1, Math.sqrt(data.reduce((t, x) => t + (x - 128) ** 2, 0) / data.length) / 32) });
+      }, 100);
+    } catch (e) { b.textContent = "Geen micro? Tik snel hier!"; b.onclick = () => stuur({ vol: 1 }); }
+  }
+}
+
+/* ================= LAPTOP (groot scherm) ================= */
+function laptop() {
+  const W = 1600, H = 900, KLEUREN = ["#00e5ff", "#ff2bd6", "#ffe600", "#3cff6b", "#ff7a00", "#b48bff", "#ff5252", "#ffffff", "#76ff03", "#00bfa5", "#ff80ab", "#40c4ff", "#d500f9", "#c6ff00", "#ffab40"];
+  const NIVEAUS = ["makkelijk", "normaal", "moeilijk"];
+  const WOORDEN = ["huis", "zon", "boom", "vis", "ster", "hart", "fiets", "auto", "kat", "pizza", "bril", "boot", "bloem", "sleutel", "raket", "ijsje", "gitaar", "slak", "kroon", "paraplu", "voetbal", "frietjes", "spook", "trein"];
+  const KEUKEN_GERECHTEN = [
+    { naam: "Tomatensoep", ingrediënten: [{ naam: "tomaat", emoji: "🍅", afleider: "rode peper", afleiderEmoji: "🌶️" }, { naam: "ui", emoji: "🧅", afleider: "knoflook", afleiderEmoji: "🧄" }, { naam: "wortel", emoji: "🥕", afleider: "zoete aardappel", afleiderEmoji: "🍠" }, { naam: "zout", emoji: "🧂", afleider: "suiker", afleiderEmoji: "🍬" }] },
+    { naam: "Pizza", ingrediënten: [{ naam: "kaas", emoji: "🧀", afleider: "boter", afleiderEmoji: "🧈" }, { naam: "champignon", emoji: "🍄", afleider: "olijf", afleiderEmoji: "🫒" }, { naam: "tomaat", emoji: "🍅", afleider: "rode peper", afleiderEmoji: "🌶️" }, { naam: "zout", emoji: "🧂", afleider: "suiker", afleiderEmoji: "🍬" }] },
+    { naam: "Burger", ingrediënten: [{ naam: "sla", emoji: "🥬", afleider: "spinazie", afleiderEmoji: "🍃" }, { naam: "tomaat", emoji: "🍅", afleider: "rode peper", afleiderEmoji: "🌶️" }, { naam: "kaas", emoji: "🧀", afleider: "boter", afleiderEmoji: "🧈" }, { naam: "zout", emoji: "🧂", afleider: "suiker", afleiderEmoji: "🍬" }] },
+    { naam: "Pasta pesto", ingrediënten: [{ naam: "basilicum", emoji: "🌿", afleider: "munt", afleiderEmoji: "🍃" }, { naam: "tomaat", emoji: "🍅", afleider: "rode peper", afleiderEmoji: "🌶️" }, { naam: "kaas", emoji: "🧀", afleider: "boter", afleiderEmoji: "🧈" }, { naam: "zout", emoji: "🧂", afleider: "suiker", afleiderEmoji: "🍬" }] },
+    { naam: "Pannenkoeken", ingrediënten: [{ naam: "aardbei", emoji: "🍓", afleider: "tomaat", afleiderEmoji: "🍅" }, { naam: "banaan", emoji: "🍌", afleider: "citroen", afleiderEmoji: "🍋" }, { naam: "ei", emoji: "🥚", afleider: "ui", afleiderEmoji: "🧅" }, { naam: "suiker", emoji: "🍬", afleider: "zout", afleiderEmoji: "🧂" }] }
+  ];
+  const c = document.createElement("canvas"), qr = document.createElement("div");
+  c.setAttribute("role", "img");
+  c.setAttribute("aria-label", "Speelscherm van Priem Party");
+  const minderBeweging = matchMedia("(prefers-reduced-motion: reduce)");
+  c.className = "groot"; qr.style.cssText = "position:fixed;right:14px;bottom:14px;background:#fff;padding:8px;border:4px solid #111;border-radius:10px";
+  document.body.append(c, qr);
+  const g = c.getContext("2d");
+  const spelers = [], verbannen = new Set();
+  const kiesAvatar = gevraagd => AVATARS.includes(gevraagd) && !spelers.some(p => p.avatar === gevraagd) ? gevraagd : AVATARS.find(a => !spelers.some(p => p.avatar === a)) || AVATARS[0];
+  const bots = Array.from({ length: 14 }, (_, i) => ({
+    bot: true, id: "bot-" + (i + 1), naam: "Robot " + (i + 1), avatar: "🤖", kleur: KLEUREN[(i + 7) % KLEUREN.length], punten: 0
+  }));
+  let botsInGame = [], botAantal = 0;
+  const uitgezet = new Set();
+  const geblokkeerd = () => GameRules.disabledGames(GameRules.disabledGames(uitgezet, ["rendier"], kerst), TESTSPELLEN, testmodus);
+  const zichtbaar = k => (kerst || k !== "rendier") && (testmodus || !TESTSPELLEN.includes(k));
+  let leider = null, modus = null, niveau = "normaal", slot = false, chat = true, geluid = true, lengte = 5, kerst = false, testmodus = false;
+  let spel = null, scherm = "lobby", deel = [], start = 0, eind = 0, winnaar = "", rij = [], ronde = 0, melding = "Verbinden...", audio, vorigeTel = 0;
+  let deeltjes = [], kreten = [], bellen = [], schud = 0, S = {};
+  const kerstVlokken = Array.from({ length: 75 }, (_, i) => ({
+    x: (i * 193) % W, y: (i * 307) % H, r: 1 + i % 3, snelheid: 24 + i % 6 * 12, drift: (i % 3 - 1) * 10
+  }));
+
+  addEventListener("click", () => { if (!audio) audio = new AudioContext(); else audio.resume(); });
+  function piep(f, t = 0.1, soort = "square", v = 0.07) {
+    if (!audio || !geluid) return;
+    const o = audio.createOscillator(), a = audio.createGain();
+    o.type = soort; o.frequency.value = f; o.frequency.exponentialRampToValueAtTime(f / 3, audio.currentTime + t);
+    a.gain.value = v; a.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + t);
+    o.connect(a).connect(audio.destination); o.start(); o.stop(audio.currentTime + t);
+  }
+  const nu = () => performance.now();
+  const kies = a => a[Math.random() * a.length | 0];
+  const schudden = GameRules.shuffle;
+  const netwerkStatus = p => GameRules.connectionStatus(nu() - p.gezien, !!(p.conn && p.conn.open));
+  const offlineSinds = p => p.verbindingWegSinds ?? p.gezien + 9000;
+
+  /* ---------- verbinding ---------- */
+  const peer = new Peer({ config: { iceServers: STANDAARD_ICE } });
+  peer.on("open", id => { melding = ""; qr.innerHTML = ""; new QRCode(qr, { text: location.href.split(/[?#]/)[0] + "?id=" + id + "&v=renderfix-2", width: 160, height: 160 }); });
+  peer.on("disconnected", () => setTimeout(() => !peer.destroyed && peer.reconnect(), 2000));
+  peer.on("error", e => { melding = "Verbindingsprobleem (" + e.type + "). Herlaad als scannen niet lukt."; });
+  GameConnections.bindRoomConnections(peer, {
+    players: spelers,
+    banned: verbannen,
+    isLocked: () => slot,
+    canJoin: () => GameRules.heeftPlek(spelers.length) && KLEUREN.some(k => !spelers.some(p => p.kleur === k)),
+    createPlayer: (conn, id, naam, gezien, gevraagd) => ({
+      conn, id, naam, avatar: kiesAvatar(gevraagd), kleur: KLEUREN.find(k => !spelers.some(p => p.kleur === k)),
+      punten: 0, gezien, verbindingWegSinds: null
+    }),
+    now: nu,
+    onJoin: (p, hervat) => {
+      if (!hervat) {
+        if (!leider) leider = p;
+        else if (modus === "solo" && scherm === "lobby") modus = "multi";
+        botAantal = Math.min(botAantal, Math.max(0, 15 - (modus === "solo" ? 1 : spelers.length)));
+      }
+      meld();
+    },
+    onData: invoer,
+    onDisconnect: meld
+  });
+  let laatsteCheck = nu();
+  setInterval(() => {
+    // stond de laptop zelf stil, dan niemand wegsturen
+    if (nu() - laatsteCheck > 4000) spelers.forEach(p => p.gezien = nu());
+    laatsteCheck = nu();
+    spelers.filter(p => nu() - offlineSinds(p) > GameRules.reconnectGrace(scherm)).forEach(verwijder);
+    meld();
+  }, 2000);
+
+  function verwijder(p) {
+    const i = spelers.indexOf(p); if (i < 0) return;
+    spelers.splice(i, 1);
+    if (leider === p) leider = spelers[0] || null;
+    if (!leider) { modus = null; naarLobby(); return; }
+    if (scherm !== "lobby" && deel.includes(p)) {
+      deel.splice(deel.indexOf(p), 1);
+      const mensen = deel.filter(q => !q.bot).length;
+      if (!mensen || (deel.length < SPELLEN[spel].min && scherm !== "einde")) return naarLobby();
+      if (scherm === "uitleg") allemaalKlaar();
+      if (scherm !== "einde") {
+        if (spel === "teken" && S.tekenaar === p) volgendeTekening();
+        if (spel === "penalty" && (S.trapper === p || S.keeper === p)) volgendePenalty();
+        if (spel === "saboteur" && S.sabo === p) { melding = "De saboteur is vertrokken."; return naarLobby(); }
+        if (spel === "bom" && S.drager === p) S.drager = null;
+      }
+    }
+    meld();
+  }
+
+  function view(p) {
+    const w = spelView(p);
+    if (scherm === "uitleg" && deel.includes(p)) {
+      Object.assign(w, { meedoen: true, klaar: S.klaar.has(p) });
+      if (spel === "keuken") Object.assign(w, {
+        rolLabel: p.rol === "saboteur" ? "😈 Jij bent de saboteur" : "👩‍🍳 Jij bent kok",
+        saboteur: p.rol === "saboteur"
+      });
+    }
+    return w;
+  }
+  function spelView(p) {
+    if (!deel.includes(p)) return { type: "kijk", tekst: "Je doet mee vanaf het volgende spel." };
+    if (STICK.includes(spel)) return p.leeft ? { type: "stick" } : { type: "kijk", tekst: "Uit! Moedig aan met de chat." };
+    if (GameExtra.SPELLEN[spel]) return GameExtra.view(spel, S, p);
+    if (spel === "keuken") return keukenView(p);
+    if (spel === "zwaard") return { type: "zwaard", basis: p.basis / W };
+    if (spel === "freeze") return { type: "schud" };
+    if (spel === "schreeuw") return { type: "mic" };
+    if (spel === "teken") {
+      if (!S.tekenaar || S.pauze) return { type: "kijk" };
+      return S.tekenaar === p ? { type: "teken", woord: S.woord } : { type: "raad", juist: S.juist.has(p), nr: S.nr };
+    }
+    if (spel === "penalty") {
+      if (!S.pauze && p === S.trapper) return { type: "doel", rol: "trap", keuze: S.schot, nr: S.nr };
+      if (!S.pauze && p === S.keeper) return { type: "doel", rol: "duik", keuze: S.duik, nr: S.nr };
+      return { type: "kijk" };
+    }
+    if (S.fase === "rol") return { type: "rol", sabo: S.sabo === p };
+    if (S.fase === "bouw") return { type: "bouw" };
+    if (S.fase === "stem") return { type: "stem", gestemd: S.stemmen.has(p), wie: deel.filter(q => q !== p).map(q => ({ id: q.id, naam: q.naam })) };
+    return { type: "kijk" };
+  }
+  function keukenView(p) {
+    const rolLabel = p.rol === "saboteur" ? "😈 Jij bent de saboteur" : "👩‍🍳 Jij bent kok";
+    if (S.fase === "einde") return {
+      type: "keukenUitslag", fase: "einde", winnaar,
+      statistiek: S.gerechtStatistiek,
+      scores: deel.map(q => ({
+        naam: q.naam, ronde: S.puntenRonde.get(q) || 0, totaal: q.punten
+      }))
+    };
+    if (scherm !== "spel") return { type: "kijk", tekst: "Kijk naar het grote scherm!" };
+    if (S.fase === "koken") {
+      const opdracht = S.opdracht;
+      const taak = opdracht?.taken.get(p);
+      return {
+        type: "keuken", rolLabel, saboteur: p.rol === "saboteur",
+        gerecht: KEUKEN_GERECHTEN[S.gerechtNr]?.naam, gerechtNr: S.gerechtNr,
+        voortgang: S.voortgang, doel: S.voortgangDoel, vip: S.vipGerecht === S.gerechtNr,
+        event: S.event?.type, wisselNr: S.wisselNr,
+        rondeMs: Math.max(0, (S.tot || nu() + 180000) - nu()),
+        taakMs: opdracht ? Math.max(0, opdracht.deadline - nu()) : 0,
+        taakId: taak?.id, taak: !!taak, ingediend: !!opdracht && opdracht.antwoorden.has(p),
+        soort: taak?.soort, ingrediënt: taak?.ingrediënt.naam, emoji: taak?.ingrediënt.emoji,
+        afleider: taak?.ingrediënt.afleider, afleiderEmoji: taak?.ingrediënt.afleiderEmoji,
+        sindsStart: taak ? Math.max(0, nu() - opdracht.start) : 0
+      };
+    }
+    if (S.fase === "stemmen") return {
+      type: "keukenStem", rolLabel, gestemd: S.stemmen.has(p),
+      stemAantal: S.stemmen.size, stemMs: Math.max(0, S.stemDeadline - nu()),
+      spelers: deel.map(q => ({ id: q.id, naam: q.naam }))
+    };
+    if (S.fase === "stemOnthullen") {
+      const telling = new Map(deel.map(q => [q, 0]));
+      let geenStemmen = 0;
+      for (const doel of S.stemmen.values()) {
+        if (doel) telling.set(doel, telling.get(doel) + 1);
+        else geenStemmen++;
+      }
+      return {
+        type: "keukenUitslag", fase: "stemOnthullen", geenStemmen,
+        stemmen: deel.map(q => ({ naam: q.naam, aantal: telling.get(q) }))
+      };
+    }
+    if (S.fase === "rollen" || S.fase === "statistiek") return {
+      type: "keukenUitslag", fase: S.fase,
+      saboteurs: deel.filter(q => S.saboteurs.has(q)).map(q => q.naam),
+      statistiek: S.gerechtStatistiek, gerechten: S.gerechtenKlaar, vipGerechten: S.vipGerechten
+    };
+    return { type: "kijk", tekst: "Kijk naar het grote scherm!" };
+  }
+  function meld(alleen = null) {
+    for (const p of alleen ? [alleen] : spelers) {
+      const s = { uit: geblokkeerd(), kerst, test: testmodus, naam: p.naam, avatar: p.avatar, kleur: p.kleur, leider: p === leider, leiderNaam: leider.naam, scherm, spel, modus, chat, aantal: spelers.length,
+        netwerk: spelers.map(q => ({ naam: q.naam, status: netwerkStatus(q) })) };
+      if (scherm !== "lobby") s.view = view(p);
+      if (p === leider) Object.assign(s, {
+        niveau, slot, lengte, geluid, botAantal, maxBots: Math.max(0, 15 - (modus === "solo" ? 1 : spelers.length)),
+        spelers: spelers.map(q => ({ id: q.id, naam: q.naam, kleur: q.kleur, ik: q === p }))
+      });
+      if (p.conn && p.conn.open) p.conn.send({ s });
+    }
+  }
+
+  // wat de extra spellen van het grote scherm mogen gebruiken
+  const extra = {
+    W, H, g, get deel() { return deel; }, get niveau() { return niveau; },
+    gezicht: (...a) => gezicht(...a), nm: p => metAvatar(p), tekst: (...a) => tekst(...a), bol: (...a) => bol(...a), kaart: (...a) => kaart(...a), balk: (...a) => balk(...a), lijn: (...a) => lijn(...a),
+    piep: (...a) => piep(...a), stof: (...a) => stof(...a), roep: (...a) => roep(...a), meld: () => meld(), klaar: (...a) => klaar(...a)
+  };
+  function invoer(p, d) {
+    if (d.ping) { p.conn.send({ pong: d.ping }); return; }
+    if (d.cmd) { if (p === leider) bevel(d.cmd, d.arg); return; }
+    if (d.emote != null) {
+      if (chat && Number.isInteger(d.emote) && EMOTES[d.emote] && nu() - (p.emoteTijd || 0) > 1200) {
+        p.emoteTijd = nu(); bellen.push({ t: EMOTES[d.emote], p, n: 130, x: 200 + Math.random() * 1000 }); piep([700, 200, 900, 150, 1000, 450, 600][d.emote], 0.2, "triangle", 0.12);
+      }
+      return;
+    }
+    if (scherm === "uitleg" && d.snap && deel.includes(p) && !S.klaar.has(p)) { S.klaar.add(p); piep(700, 0.15, "triangle", 0.12); allemaalKlaar(); return meld(); }
+    if (scherm !== "spel" || !deel.includes(p)) return;
+    if (spel === "keuken") {
+      if (d.keukenActie) keukenActie(p, d.keukenActie);
+      else if (d.keukenStem != null) keukenStem(p, d.keukenStem);
+      return;
+    }
+    const getal = v => Number.isFinite(v) ? v : 0, klem = (v, a, b) => Math.max(a, Math.min(b, getal(v)));
+    if (Array.isArray(d.j)) { p.jx = klem(d.j[0], -1, 1); p.jy = klem(d.j[1], -1, 1); }
+    if (d.a) actie(p);
+    if (GameExtra.SPELLEN[spel]) return GameExtra.invoer(spel, S, p, d, extra);
+    if (spel === "zwaard" && Array.isArray(d.zw)) { p.doelx = klem(p.basis - getal(d.zw[0]) * W / 70, 0, W); p.doely = klem(H * 0.3 - getal(d.zw[1]) * H / 60, 0, H); }
+    if (spel === "freeze" && d.schud && p.weg < 1) {
+      if (S.rood && nu() - S.sinds > 600) { if (p.weg > 0) { p.weg = 0; schud = 15; piep(120, 0.4, "sawtooth"); roep("BETRAPT!", baan(p), H - 200, p.kleur); } }
+      else p.weg += klem(d.schud, 8, 25) / 1100;
+    }
+    if (spel === "schreeuw" && d.vol != null) { p.volume = klem(d.vol, 0, 1); p.volumeTijd = nu(); }
+    if (spel === "teken") {
+      if (p === S.tekenaar && Array.isArray(d.lijn) && S.lijnen.length < 4000) S.lijnen.push(d.lijn.map(v => klem(v, 0, 1)));
+      if (p === S.tekenaar && d.wis) S.lijnen = [];
+      if (d.raad && p !== S.tekenaar && !S.juist.has(p) && !S.pauze) raad(p, String(d.raad).slice(0, 20));
+    }
+    if (spel === "penalty" && Number.isInteger(d.kies) && d.kies >= 0 && d.kies < 6 && !S.pauze) {
+      if (p === S.trapper && S.schot == null) { S.schot = d.kies; p.laatsteSchot = d.kies; }
+      else if (p === S.keeper && S.duik == null) { S.duik = d.kies; p.laatsteDuik = d.kies; }
+      else return;
+      piep(600, 0.1); meld();
+    }
+    if (spel === "saboteur") {
+      if (S.fase === "bouw" && d.werk && nu() - (p.werkTijd || 0) > 120) { p.werkTijd = nu(); S.bar = Math.min(1, S.bar + 0.0075 / deel.length * 3); }
+      if (S.fase === "bouw" && d.sleutel && nu() - (p.sleutelTijd || 0) > 3500) { p.sleutelTijd = nu(); saboteer(p); }
+      if (S.fase === "stem" && d.stem && !S.stemmen.has(p)) { const doel = deel.find(q => q.id === d.stem && q !== p); if (doel) { S.stemmen.set(p, doel); piep(500, 0.1); meld(); } }
+    }
+  }
+  function saboteer(p) {
+    if (p === S.sabo) { S.bar = Math.max(0, S.bar - 0.09); schud = 14; piep(90, 0.4, "sawtooth", 0.15); roep("💥 SABOTAGE!", W / 2, H / 2, "#ff5252", 80); }
+    else S.bar = Math.min(1, S.bar + 0.015);
+  }
+
+  function bevel(cmd, arg) {
+    if (cmd === "menu") { rij = []; ronde = 0; return naarLobby(); }
+    if (scherm !== "lobby") return;   // alles hieronder alleen tussen de spellen
+    if (cmd === "solo" || cmd === "multi") {
+      modus = cmd;
+      if (cmd === "solo") botAantal = Math.max(1, botAantal);
+    }
+    else if (cmd === "bots" && (arg === -1 || arg === 1)) botAantal = Math.max(modus === "solo" ? 1 : 0, Math.min(15 - (modus === "solo" ? 1 : spelers.length), botAantal + arg));
+    else if (cmd === "kerst") kerst = !kerst;
+    else if (cmd === "test") testmodus = !testmodus;
+    else if (cmd === "start" && SPELLEN[arg] && !geblokkeerd().includes(arg)) return begin(arg);
+    else if (cmd === "wissel" && SPELLEN[arg] && zichtbaar(arg)) {
+      if (uitgezet.has(arg)) uitgezet.delete(arg);
+      else {
+        const actief = Object.keys(SPELLEN).filter(k => zichtbaar(k) && !uitgezet.has(k));
+        if (actief.length > 1) uitgezet.add(arg);
+      }
+    }
+    else if (cmd === "toernooi") {
+      const n = (modus === "solo" ? 1 : spelers.length) + botAantal;
+      const nietBeschikbaar = geblokkeerd();
+      const kan = GameRules.eligibleTournamentGames(SPELLEN, nietBeschikbaar, "multi", n);
+      if (n < 2) return fout("Minstens 2 spelers nodig");
+      if (!kan.length) return fout("Zet eerst een spel aan");
+      spelers.forEach(q => q.punten = 0); bots.forEach(q => q.punten = 0);
+      rij = GameRules.selectTournamentGames(SPELLEN, nietBeschikbaar, "multi", n, lengte); ronde = 1; return begin(rij[0]);
+    }
+    else if (cmd === "kick") { const p = spelers.find(q => q.id === arg); if (p && p !== leider) { verbannen.add(p.id); p.conn.send({ weg: "kick" }); const k = p.conn; setTimeout(() => k.close(), 500); return verwijder(p); } }
+    else if (cmd === "leider") { const p = spelers.find(q => q.id === arg); if (p) leider = p; }
+    else if (cmd === "slot") slot = !slot;
+    else if (cmd === "chat") chat = !chat;
+    else if (cmd === "geluid") geluid = !geluid;
+    else if (cmd === "niveau") niveau = NIVEAUS[(NIVEAUS.indexOf(niveau) + 1) % NIVEAUS.length];
+    else if (cmd === "lengte") lengte = lengte === 3 ? 5 : lengte === 5 ? 8 : 3;
+    else if (cmd === "reset") { spelers.forEach(q => q.punten = 0); bots.forEach(q => q.punten = 0); }
+    meld();
+  }
+  function fout(t) { melding = t; setTimeout(() => melding = "", 2500); meld(); }
+  function naarLobby() { scherm = "lobby"; spel = null; deel = []; rij = []; ronde = 0; if (leider) meld(); }
+
+  /* ---------- spel starten en stoppen ---------- */
+  function begin(naam) {
+    const mensen = modus === "solo" ? [leider] : [...spelers];
+    botAantal = Math.min(botAantal, Math.max(0, 15 - mensen.length));
+    botsInGame = bots.slice(0, botAantal);
+    const groep = [...mensen, ...botsInGame];
+    if (groep.length < SPELLEN[naam].min) return fout("Minstens " + SPELLEN[naam].min + " spelers nodig");
+    if (SPELLEN[naam].max != null && groep.length > SPELLEN[naam].max) return fout(SPELLEN[naam].naam + " kan met maximaal " + SPELLEN[naam].max + " spelers");
+    const gebruikteKleuren = new Set(mensen.map(p => p.kleur));
+    for (const p of botsInGame) {
+      p.kleur = KLEUREN.find(k => !gebruikteKleuren.has(k));
+      gebruikteKleuren.add(p.kleur);
+    }
+    spel = naam; deel = groep; scherm = "uitleg"; start = nu() + 45000;   // uiterlijk na 45 s begint het sowieso
+    vorigeTel = 0;
+    deeltjes = []; kreten = []; schud = 0;
+    deel.forEach((p, i) => {
+      const h = i / deel.length * Math.PI * 2, basis = W * (i + 1) / (deel.length + 1);
+      Object.assign(p, { leeft: true, x: W / 2 + Math.cos(h) * 280, y: H / 2 + Math.sin(h) * 280, vx: 0, vy: 0, jx: 0, jy: 0, lx: 1, ly: 0, cd: 0, turbo: 0, sprint: 0, hoek: h + Math.PI / 2,
+        buit: 0, weg: 0, volume: 0, popTijd: 0, basis, doelx: basis, doely: H * 0.35, tx: basis, ty: H * 0.35 });
+    });
+    S = { klaar: new Set(), sporen: [], munten: [], dingen: [], straal: 420, pauze: 0, wacht: 0 };
+    if (spel === "bom") { S.drager = kies(deel); S.lont = start + 12000 + Math.random() * 6000; S.vrij = start + 1200; }
+    if (spel === "freeze") { S.rood = false; S.sinds = start; S.wissel = start + 3000; }
+    if (spel === "rendier") {
+      S.sneeuwpoppen = [
+        { x: 360, y: 270, bx: 360, by: 270, rx: 48, ry: 28, fase: 0, snelheid: 0.75 },
+        { x: 800, y: 180, bx: 800, by: 180, rx: 58, ry: 24, fase: 1.7, snelheid: 0.62 },
+        { x: 1240, y: 270, bx: 1240, by: 270, rx: 48, ry: 28, fase: 3.1, snelheid: 0.8 },
+        { x: 360, y: 630, bx: 360, by: 630, rx: 48, ry: 28, fase: 4.4, snelheid: 0.68 },
+        { x: 800, y: 720, bx: 800, by: 720, rx: 58, ry: 24, fase: 5.2, snelheid: 0.77 },
+        { x: 1240, y: 630, bx: 1240, by: 630, rx: 48, ry: 28, fase: 2.2, snelheid: 0.65 }
+      ];
+      S.ijs = [{ x: 560, y: 360, r: 105 }, { x: 1050, y: 520, r: 120 }, { x: 800, y: 450, r: 80 }];
+      S.cadeaus = [];
+      for (let i = 0; i < 18; i++) {
+        const cadeau = nieuwCadeau();
+        if (cadeau) S.cadeaus.push(cadeau);
+      }
+      S.gouden = null; S.goudenVolgend = null;
+    }
+    if (spel === "teken") {
+      S.volgorde = modus === "solo"
+        ? Array.from({ length: 3 }, (_, i) => botsInGame[i % botsInGame.length])
+        : schudden(deel).slice(0, 6);
+      S.nr = -1; S.woorden = schudden(WOORDEN);
+    }
+    if (spel === "penalty") { S.nr = -1; deel.forEach(p => { p.laatsteSchot = null; p.laatsteDuik = null; }); }
+    if (spel === "saboteur") { S.sabo = kies(deel); S.fase = "rol"; S.bar = 0; S.stemmen = new Map(); }
+    if (spel === "keuken") startKeuken();
+    if (GameExtra.SPELLEN[spel]) GameExtra.init(spel, S, extra);
+    meld();
+  }
+  function nieuwCadeau() {
+    for (let poging = 0; poging < 30; poging++) {
+      const cadeau = { x: 90 + Math.random() * (W - 180), y: 120 + Math.random() * (H - 240) };
+      const vrijVanPoppen = S.sneeuwpoppen.every(pop => Math.hypot(pop.x - cadeau.x, pop.y - cadeau.y) >= 100);
+      const vrijVanCadeaus = (S.cadeaus || []).every(item => Math.hypot(item.x - cadeau.x, item.y - cadeau.y) >= 72);
+      const vrijVanGoud = !S.gouden || Math.hypot(S.gouden.x - cadeau.x, S.gouden.y - cadeau.y) >= 80;
+      const vrijVanSpelers = deel.every(p => Math.hypot(p.x - cadeau.x, p.y - cadeau.y) >= 90);
+      if (vrijVanPoppen && vrijVanCadeaus && vrijVanGoud && vrijVanSpelers) return cadeau;
+    }
+    return null;
+  }
+  // iedereen klaar: nog 3 tellen
+  function allemaalKlaar() { if (deel.every(p => p.bot || S.klaar.has(p))) start = Math.min(start, nu() + 3000); }
+  function klaar(winnaars, titel) {
+    if (scherm === "einde") return;
+    scherm = "einde"; eind = nu();
+    const gelijk = !titel && winnaars.length !== 1;
+    if (!gelijk) winnaars.forEach(p => p.punten++);
+    winnaar = titel || (gelijk ? "GELIJKSPEL!" : winnaars[0].naam + " WINT!");
+    meld();
+    deel.filter(p => !p.bot).forEach(p => p.conn.send({ uitslag: { won: !gelijk && winnaars.includes(p), gelijk, punten: p.punten } }));
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => piep(f, 0.3, "triangle", 0.15), i * 130));
+  }
+  const beste = waarde => { const top = Math.max(...deel.map(waarde)); return deel.filter(p => waarde(p) === top); };
+  function tijdOp() {
+    if (spel === "zwaard" || spel === "munt") return klaar(beste(p => p.buit));
+    if (spel === "rendier") return klaar(beste(p => p.buit));
+    if (spel === "freeze" || spel === "schreeuw") return klaar(beste(p => p.weg));
+    const over = deel.filter(p => p.leeft);
+    if (spel === "sumo") over.sort((a, b) => Math.hypot(a.x - W / 2, a.y - H / 2) - Math.hypot(b.x - W / 2, b.y - H / 2)).splice(1);
+    klaar(over);
+  }
+
+  /* ---------- effecten ---------- */
+  function stof(x, y, kleur, n, kracht = 7) { for (let i = 0; i < n; i++) { const h = Math.random() * 7, v = Math.random() * kracht + 1; deeltjes.push({ x, y, vx: Math.cos(h) * v, vy: Math.sin(h) * v, t: 35, r: 3 + Math.random() * 5, kleur }); } }
+  const roep = (t, x, y, kleur = "#fff", groot = 48) => kreten.push({ t, x, y, kleur, groot, n: 50 });
+  function uit(p) {
+    p.leeft = false; schud = 22; stof(p.x, p.y, p.kleur, 50, 12); piep(150, 0.5, "sawtooth", 0.15);
+    roep(spel === "sumo" ? "UIT DE RING!" : spel === "bom" ? "BOEM!" : "CRASH!", p.x, p.y, p.kleur, 60); meld();
+  }
+
+  /* ---------- joystickspellen ---------- */
+  function actie(p) {
+    if (!STICK.includes(spel) || !p.leeft || p.cd > 0) return;
+    if (spel === "spoor") p.turbo = 30;
+    else if (spel === "rendier") {
+      const rx = Math.hypot(p.jx, p.jy) > 0.2 ? p.jx : p.lx, ry = Math.hypot(p.jx, p.jy) > 0.2 ? p.jy : p.ly, l = Math.hypot(rx, ry) || 1;
+      p.vx += rx / l * 8; p.vy += ry / l * 8; p.turbo = 28;
+      stof(p.x, p.y, "#d9f5ff", 18, 7);
+    }
+    else {
+      // joystick los: stoot in de laatste richting
+      const rx = Math.hypot(p.jx, p.jy) > 0.2 ? p.jx : p.lx, ry = Math.hypot(p.jx, p.jy) > 0.2 ? p.jy : p.ly, l = Math.hypot(rx, ry) || 1;
+      p.vx += rx / l * 14; p.vy += ry / l * 14; stof(p.x, p.y, "#e8d3a8", 12, 5); }
+    p.cd = p.bot ? GameRules.botProfile(spel, niveau).cooldown : 90; p.sprint = spel === "rendier" ? 28 : 20; piep(520, 0.15, "triangle");
+  }
+  function denkStick(bot) {
+    const mens = deel.find(p => !p.bot && p.leeft);
+    if (!bot.leeft || !mens) return;
+    const profiel = GameRules.botProfile(spel, niveau);
+    if (spel === "spoor") {
+      const vrij = h => { for (let d = 14; d < 160; d += 6) { const x = bot.x + Math.cos(h) * d, y = bot.y + Math.sin(h) * d; if (x < 0 || x > W || y < 0 || y > H || S.sporen.some(q => Math.abs(q.x - x) < 9 && Math.abs(q.y - y) < 9)) return d; } return 160; };
+      let h = bot.hoek; for (const v of [-1, -0.5, 0.5, 1]) if (vrij(bot.hoek + v) > vrij(h) + 10) h = bot.hoek + Math.sign(v) * profiel.bocht;
+      bot.jx = Math.cos(h); bot.jy = Math.sin(h);
+      if (bot.cd <= 0 && vrij(h) > profiel.turboOpen && Math.random() < profiel.turboKans) actie(bot);
+      return;
+    }
+    if (spel === "rendier") {
+      const cadeau = S.cadeaus.reduce((dichtst, item) => !dichtst || Math.hypot(item.x - bot.x, item.y - bot.y) < Math.hypot(dichtst.x - bot.x, dichtst.y - bot.y) ? item : dichtst, null);
+      const normaalAfstand = cadeau ? Math.hypot(cadeau.x - bot.x, cadeau.y - bot.y) : Infinity;
+      const goudenAfstand = S.gouden ? Math.hypot(S.gouden.x - bot.x, S.gouden.y - bot.y) : Infinity;
+      const doel = goudenAfstand < normaalAfstand * 1.7 ? S.gouden : cadeau;
+      let dx = doel ? doel.x - bot.x : W / 2 - bot.x, dy = doel ? doel.y - bot.y : H / 2 - bot.y;
+      for (const pop of S.sneeuwpoppen) {
+        const px = bot.x - pop.x, py = bot.y - pop.y, afstand = Math.hypot(px, py);
+        if (afstand < 115) { dx += px / (afstand || 1) * (115 - afstand) * 1.8; dy += py / (afstand || 1) * (115 - afstand) * 1.8; }
+      }
+      const l = Math.hypot(dx, dy) || 1;
+      bot.jx = dx / l * profiel.sturing; bot.jy = dy / l * profiel.sturing;
+      if (l < profiel.actieAfstand && bot.cd <= 0 && Math.random() < profiel.actieKans) actie(bot);
+      return;
+    }
+    let dx = mens.x - bot.x, dy = mens.y - bot.y;
+    if (spel === "munt" && S.munten.length) { const m = S.munten.reduce((a, b) => Math.hypot(a.x - bot.x, a.y - bot.y) < Math.hypot(b.x - bot.x, b.y - bot.y) ? a : b); dx = m.x - bot.x; dy = m.y - bot.y; }
+    if (spel === "bom" && S.drager !== bot) { dx = -dx; dy = -dy; if (bot.x < 150 || bot.x > W - 150 || bot.y < 150 || bot.y > H - 150) { const t = dx; dx = W / 2 - bot.x + dy; dy = H / 2 - bot.y - t; } }
+    if (spel === "sumo" && Math.hypot(bot.x - W / 2, bot.y - H / 2) > S.straal * 0.7) { dx = W / 2 - bot.x; dy = H / 2 - bot.y; }
+    const l = Math.hypot(dx, dy) || 1;
+    bot.jx = dx / l * profiel.sturing; bot.jy = dy / l * profiel.sturing;
+    if (l < profiel.actieAfstand && bot.cd <= 0 && Math.random() < profiel.actieKans) actie(bot);
+  }
+  function stickSpel(t) {
+    botsInGame.forEach(denkStick);
+    const levend = deel.filter(p => p.leeft);
+    for (const p of levend) {
+      p.cd--; p.sprint--; if (Math.hypot(p.jx, p.jy) > 0.2) { p.lx = p.jx; p.ly = p.jy; }
+      if (spel === "spoor") {
+        if (Math.hypot(p.jx, p.jy) > 0.3) { const v = Math.atan2(p.jy, p.jx) - p.hoek; p.hoek += Math.max(-0.07, Math.min(0.07, Math.atan2(Math.sin(v), Math.cos(v)))); }
+        const stappen = p.turbo-- > 0 ? 2 : 1;
+        for (let i = 0; i < stappen && p.leeft; i++) {
+          p.x += Math.cos(p.hoek) * 3.5; p.y += Math.sin(p.hoek) * 3.5;
+          const n = S.sporen.length;
+          if (p.x < 0 || p.x > W || p.y < 0 || p.y > H || S.sporen.some((q, j) => Math.abs(q.x - p.x) < 7 && Math.abs(q.y - p.y) < 7 && !(q.p === p && j > n - 12 * deel.length))) uit(p);
+          else S.sporen.push({ x: p.x, y: p.y, p });
+        }
+      } else {
+        if (spel === "rendier") {
+          const opIJs = S.ijs.some(v => ((p.x - v.x) / v.r) ** 2 + ((p.y - v.y) / (v.r * 0.58)) ** 2 < 1);
+          const snelheid = GameRules.rendierSnelheid(p.vx, p.vy, p.jx, p.jy, opIJs, p.turbo > 0);
+          p.vx = snelheid.vx; p.vy = snelheid.vy;
+          if (p.turbo > 0) p.turbo--;
+        } else {
+          p.vx = (p.vx + p.jx * 0.55) * 0.92; p.vy = (p.vy + p.jy * 0.55) * 0.92;
+        }
+        p.x += p.vx; p.y += p.vy;
+        if (spel !== "sumo") { p.x = Math.max(30, Math.min(W - 30, p.x)); p.y = Math.max(30, Math.min(H - 30, p.y)); }
+        else { const ver = Math.hypot(p.x - W / 2, p.y - H / 2); if (ver > S.straal) uit(p); else if (ver > S.straal - 60 && Math.hypot(p.vx, p.vy) > 2) stof(p.x, p.y, "#e8d3a8", 1, 3); }
+      }
+    }
+    if (spel !== "spoor") for (let i = 0; i < levend.length; i++) for (let j = i + 1; j < levend.length; j++) {
+      const a = levend[i], b = levend[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+      if (d >= 60 || !a.leeft || !b.leeft) continue;
+      const nx = dx / d, ny = dy / d, duw = (60 - d) / 2;
+      a.x -= nx * duw; a.y -= ny * duw; b.x += nx * duw; b.y += ny * duw;
+      const kracht = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+      if (kracht > 3) { schud = Math.min(18, kracht * 1.4); stof((a.x + b.x) / 2, (a.y + b.y) / 2, "#fff", 10); piep(110, 0.15, "sawtooth", 0.12); if (kracht > 9) roep("DUW!", (a.x + b.x) / 2, a.y - 40, "#ffe600", 70); }
+      if (spel === "munt") for (const [dief, slacht] of [[a, b], [b, a]]) if (dief.sprint > 0 && slacht.buit > 0) { const n = Math.min(3, slacht.buit); slacht.buit -= n; dief.buit += n; dief.sprint = 0; roep("GESTOLEN +" + n, slacht.x, slacht.y - 40, dief.kleur); piep(900, 0.2); }
+      if (kracht > 0) { a.vx -= kracht * nx * 1.1; a.vy -= kracht * ny * 1.1; b.vx += kracht * nx * 1.1; b.vy += kracht * ny * 1.1; }
+      if (spel === "bom" && t > S.vrij && (S.drager === a || S.drager === b)) { S.drager = S.drager === a ? b : a; S.vrij = t + 800; piep(700, 0.2); roep("JOUW BOM!", S.drager.x, S.drager.y - 90, "#ff5252"); }
+    }
+    if (spel === "sumo") S.straal = Math.max(120, S.straal - 0.32);
+    if (spel === "bom") {
+      if (S.drager && t > S.lont) { uit(S.drager); S.drager = null; }
+      else if (S.drager && t > S.lont - 4000 && Math.floor(t / 300) !== S.tik) { S.tik = Math.floor(t / 300); piep(1200, 0.05); }
+      const over = deel.filter(p => p.leeft);
+      if ((!S.drager || !S.drager.leeft) && over.length > 1) { S.drager = kies(over); S.lont = t + 8000 + Math.random() * 8000; }
+    }
+    if (spel === "munt") {
+      if (S.munten.length < 8 && Math.random() < 0.04) S.munten.push({ x: 80 + Math.random() * (W - 160), y: 100 + Math.random() * (H - 180) });
+      for (const p of deel) S.munten = S.munten.filter(m => { if (Math.hypot(p.x - m.x, p.y - m.y) > 45) return true; p.buit++; stof(m.x, m.y, "#ffe600", 10, 4); piep(1300, 0.1, "triangle"); return false; });
+      return;
+    }
+    if (spel === "rendier") { rendierSpel(t); return; }
+    const over = deel.filter(p => p.leeft);
+    if (over.length <= 1) klaar(over);
+  }
+  function rendierSpel(t) {
+    if (S.goudenVolgend == null) S.goudenVolgend = t + 10000;
+    for (const pop of S.sneeuwpoppen) {
+      const fase = t / 1000 * pop.snelheid + pop.fase;
+      pop.x = pop.bx + Math.cos(fase) * pop.rx;
+      pop.y = pop.by + Math.sin(fase * 0.8) * pop.ry;
+    }
+    if (S.cadeaus.length < 18 && Math.random() < 0.006) {
+      const cadeau = nieuwCadeau();
+      if (cadeau) S.cadeaus.push(cadeau);
+    }
+    if (S.gouden && t >= S.gouden.vervalt) {
+      S.gouden = null; roep("Gouden cadeau gemist!", W / 2, H / 2, "#ffd93d", 38);
+    }
+    if (!S.gouden && t >= S.goudenVolgend) {
+      const cadeau = nieuwCadeau();
+      if (cadeau) {
+        S.gouden = { ...cadeau, vervalt: t + 6500 };
+        roep("GOUD CADEAU! +3", W / 2, H / 2, "#ffd93d", 58);
+        piep(880, 0.25, "triangle", 0.15);
+      }
+      S.goudenVolgend = t + 17000;
+    }
+    for (const p of deel) {
+      if (!p.leeft) continue;
+      for (const pop of S.sneeuwpoppen) {
+        const dx = p.x - pop.x, dy = p.y - pop.y, afstand = Math.hypot(dx, dy) || 1;
+        if (afstand < 58 && t > (p.popTijd || 0)) {
+          p.popTijd = t + 1200;
+          p.vx += dx / afstand * 7; p.vy += dy / afstand * 7;
+          const verloorCadeau = p.buit > 0;
+          if (verloorCadeau) p.buit--;
+          stof(p.x, p.y, "#ffffff", 16, 6); piep(180, 0.2, "triangle");
+          roep(verloorCadeau ? "SNEEUWPOP! -1" : "SNEEUWPOP!", p.x, p.y - 48, "#9b1c31", 36);
+          break;
+        }
+      }
+      const cadeau = S.cadeaus.find(item => Math.hypot(p.x - item.x, p.y - item.y) < 48);
+      if (cadeau) {
+        S.cadeaus.splice(S.cadeaus.indexOf(cadeau), 1);
+        p.buit++; stof(cadeau.x, cadeau.y, "#ffd93d", 18, 7); piep(1100, 0.12, "triangle");
+        roep("+1 CADEAU!", cadeau.x, cadeau.y - 28, "#ffd93d", 40);
+      }
+      if (S.gouden && Math.hypot(p.x - S.gouden.x, p.y - S.gouden.y) < 52) {
+        const x = S.gouden.x, y = S.gouden.y;
+        p.buit += 3; S.gouden = null;
+        stof(x, y, "#ffd93d", 38, 11); piep(1560, 0.35, "triangle", 0.2);
+        roep("GOUD CADEAU! +3", x, y - 40, "#ffd93d", 52);
+      }
+    }
+  }
+
+  /* ---------- bewegingsspellen ---------- */
+  const baan = p => W * (deel.indexOf(p) + 1) / (deel.length + 1);
+  function zwaard(t) {
+    const profiel = GameRules.botProfile("zwaard", niveau);
+    if (--S.wacht <= 0) {
+      const bom = Math.random() < 0.16, x = W * (0.12 + Math.random() * 0.76);
+      S.dingen.push({ t: bom ? "BOM" : kies(["EXAMEN", "HUISWERK", "MAANDAG", "STRESS", "TOETS", "WEKKER", "RECLAME", "REGEN"]), bom, x, y: H + 30, vx: (W / 2 - x) / 320, vy: -14 - Math.random() * 3 });
+      S.wacht = Math.max(22, 55 - deel.length * 5);
+    }
+    for (const bot of botsInGame) {
+      const woorden = S.dingen.filter(d => !d.bom && d.y < H * 0.8);
+      const bommen = S.dingen.filter(d => d.bom);
+      const gevaar = d => bommen.reduce((min, b) => Math.min(min, Math.hypot(d.x - b.x, d.y - b.y)), Infinity);
+      const d = woorden.reduce((best, item) => {
+        const score = Math.hypot(item.x - bot.tx, item.y - bot.ty) + Math.max(0, profiel.bomAfstand - gevaar(item)) * 2;
+        return !best || score < best.score ? { item, score } : best;
+      }, null)?.item;
+      if (d) {
+        bot.doelx = d.x + Math.sin(t / 120) * profiel.aimRuis;
+        bot.doely += (d.y - bot.doely) * profiel.reactie;
+      }
+    }
+    for (const p of deel) {
+      const ox = p.tx, oy = p.ty;
+      p.tx += (p.doelx - p.tx) * (p.bot ? profiel.aimSnelheid : 0.5); p.ty += (p.doely - p.ty) * (p.bot ? profiel.aimSnelheid : 0.5);
+      if (Math.hypot(p.tx - ox, p.ty - oy) < 7) continue;
+      S.dingen = S.dingen.filter(d => {
+        for (let j = 0; j <= 1; j += 0.2) for (let i = 0.35; i <= 1.01; i += 0.04) {
+          const x = p.basis + (ox + (p.tx - ox) * j - p.basis) * i, y = H - 20 + (oy + (p.ty - oy) * j - H + 20) * i;
+          if (Math.abs(x - d.x) < (d.bom ? 55 : 100) && Math.abs(y - d.y) < (d.bom ? 30 : 48)) {
+            p.buit = Math.max(0, p.buit + (d.bom ? -3 : 1)); stof(d.x, d.y, d.bom ? "#ff5252" : p.kleur, 35, 10); piep(d.bom ? 80 : 800, d.bom ? 0.5 : 0.12);
+            if (d.bom) schud = 25;
+            roep(d.bom ? "BOEM -3" : "+1", d.x, d.y, d.bom ? "#ff5252" : p.kleur); return false;
+          }
+        }
+        return true;
+      });
+    }
+    S.dingen = S.dingen.filter(d => { d.x += d.vx; d.y += d.vy; d.vy += 0.17; return d.y < H + 60; });
+  }
+  function freeze(t) {
+    const profiel = GameRules.botProfile("freeze", niveau);
+    if (t > S.wissel) {
+      S.rood = !S.rood; S.sinds = t; S.wissel = t + (S.rood ? 1500 + Math.random() * 1500 : 1500 + Math.random() * 3000);
+      piep(S.rood ? 200 : 800, 0.3, "triangle", 0.2);
+    }
+    if (!S.rood) botsInGame.forEach(bot => { if (bot.leeft) bot.weg += profiel.snelheid; });
+    const eerst = deel.reduce((a, b) => b.weg > a.weg ? b : a);
+    if (eerst.weg >= 1) klaar([eerst]);
+  }
+  function schreeuw(t) {
+    const profiel = GameRules.botProfile("schreeuw", niveau);
+    for (const p of deel) {
+      if (p.bot) p.weg += profiel.snelheid;
+      else if (p.volume > 0.12 && t - p.volumeTijd < 400) { p.weg += p.volume * 0.0033; stof(baan(p), H - 90 - p.weg * (H - 220), "#ff7a00", 1, 3); }
+    }
+    const eerst = deel.reduce((a, b) => b.weg > a.weg ? b : a);
+    if (eerst.weg >= 1) klaar([eerst]);
+  }
+
+  /* ---------- teken en raad ---------- */
+  // eenvoudige tekeningen voor de robot (solo)
+  const cirkel = (x, y, r, n = 24) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * 6.283) * r * 0.75, y + Math.sin(i / n * 6.283) * r, x + Math.cos((i + 1) / n * 6.283) * r * 0.75, y + Math.sin((i + 1) / n * 6.283) * r]);
+  const pad = (...q) => q.slice(1).map((b, i) => [...q[i], ...b]);
+  const SCHETS = {
+    huis: pad([.3, .8], [.3, .45], [.5, .2], [.7, .45], [.7, .8], [.3, .8]).concat(pad([.45, .8], [.45, .62], [.55, .62], [.55, .8]), pad([.3, .45], [.7, .45])),
+    zon: cirkel(.5, .5, .18).concat(...[0, 1, 2, 3, 4, 5, 6, 7].map(i => pad([.5 + Math.cos(i * .785) * .18, .5 + Math.sin(i * .785) * .24], [.5 + Math.cos(i * .785) * .28, .5 + Math.sin(i * .785) * .38]))),
+    boom: pad([.46, .9], [.46, .55], [.54, .55], [.54, .9], [.46, .9]).concat(cirkel(.5, .35, .25)),
+    vis: pad([.2, .5], [.4, .3], [.65, .45], [.82, .3], [.82, .7], [.65, .55], [.4, .7], [.2, .5]).concat(cirkel(.32, .47, .025, 8)),
+    ster: pad([.5, .1], [.6, .85], [.24, .38], [.76, .38], [.4, .85], [.5, .1]),
+    hart: pad([.5, .8], [.25, .5], [.27, .3], [.4, .24], [.5, .4], [.6, .24], [.73, .3], [.75, .5], [.5, .8]),
+    kroon: pad([.25, .75], [.22, .3], [.37, .52], [.5, .22], [.63, .52], [.78, .3], [.75, .75], [.25, .75]),
+    fiets: cirkel(.3, .65, .16).concat(cirkel(.7, .65, .16), pad([.3, .65], [.45, .4], [.65, .4], [.5, .65], [.3, .65]), pad([.45, .4], [.5, .65]), pad([.65, .4], [.7, .65]), pad([.4, .35], [.49, .35]), pad([.65, .4], [.62, .28], [.69, .28]))
+  };
+  function volgendeTekening() {
+    S.nr++; S.pauze = 0;
+    while (S.volgorde[S.nr] && !deel.includes(S.volgorde[S.nr])) S.nr++;
+    if (S.nr >= S.volgorde.length) return klaar(beste(p => p.buit));
+    S.tekenaar = S.volgorde[S.nr]; S.juist = new Set(); S.lijnen = []; S.gokken = []; S.tot = nu() + 60000;
+    S.woord = S.tekenaar.bot ? (S.schetsen = S.schetsen || schudden(Object.keys(SCHETS))).pop() : S.woorden[S.nr % S.woorden.length];
+    const raadtijd = niveau === "moeilijk" ? 3500 : niveau === "normaal" ? 6500 : 10000;
+    S.botRaadTijd = new Map(botsInGame.filter(p => p !== S.tekenaar).map(p => [p, nu() + raadtijd + Math.random() * 2500]));
+    meld();
+  }
+  function raad(p, woord) {
+    if (simpel(woord) === simpel(S.woord)) {
+      const punten = S.juist.size ? 2 : 3;
+      S.juist.add(p); p.buit += punten; if (!S.tekenaar.bot) S.tekenaar.buit += 1;
+      roep(p.naam + " weet het! +" + punten, W / 2, 500, p.kleur, 60); piep(900, 0.3, "triangle", 0.15);
+    } else { S.gokken.push({ t: p.naam + ": " + woord, k: p.kleur }); if (S.gokken.length > 9) S.gokken.shift(); piep(200, 0.08); }
+    meld();
+  }
+  function tekenspel(t) {
+    if (S.nr < 0) return volgendeTekening();
+    if (S.pauze) { if (t > S.pauze) volgendeTekening(); return; }
+    if (S.tekenaar.bot) { const s = SCHETS[S.woord], n = Math.min(s.length, Math.ceil((t - (S.tot - 60000)) / 250)); S.lijnen = s.slice(0, n); }
+    for (const [p, raadtijd] of S.botRaadTijd) {
+      if (t < raadtijd) continue;
+      S.botRaadTijd.delete(p);
+      const kans = niveau === "moeilijk" ? 0.85 : niveau === "normaal" ? 0.65 : 0.4;
+      const gok = Math.random() < kans ? S.woord : kies(Object.keys(SCHETS).filter(woord => woord !== S.woord));
+      raad(p, gok);
+    }
+    if (t > S.tot || deel.filter(p => p !== S.tekenaar && !p.bot).every(p => S.juist.has(p))) { S.pauze = t + 4000; meld(); }
+  }
+
+  /* ---------- penalty's ---------- */
+  function volgendePenalty() {
+    S.nr++; S.pauze = 0; S.schot = S.duik = null; S.bal = null;
+    if (S.nr >= GameRules.penaltyRounds(deel.length)) return klaar(beste(p => p.buit));
+    [S.trapper, S.keeper] = GameRules.penaltyPair(deel, S.nr); S.tot = nu() + 10000; meld();
+  }
+  function penalty(t) {
+    if (S.nr < 0) return volgendePenalty();
+    if (S.pauze) { if (t > S.pauze) volgendePenalty(); return; }
+    if (S.trapper.bot && S.schot == null) {
+      S.schot = GameRules.botPenaltyChoice(niveau, "shooter", S.keeper.laatsteDuik);
+      S.trapper.laatsteSchot = S.schot;
+    }
+    if (S.keeper.bot && S.duik == null) {
+      S.duik = GameRules.botPenaltyChoice(niveau, "keeper", S.trapper.laatsteSchot);
+      S.keeper.laatsteDuik = S.duik;
+    }
+    if ((S.schot == null || S.duik == null) && t < S.tot) return;
+    if (S.schot == null) S.schot = Math.random() * 6 | 0;
+    if (S.duik == null) S.duik = 4;
+    S.red = S.schot === S.duik; (S.red ? S.keeper : S.trapper).buit++;
+    S.pauze = t + 3200; S.bal = t; meld();
+    setTimeout(() => { piep(S.red ? 150 : 700, 0.6, "sawtooth", 0.15); schud = 18; }, 600);
+  }
+
+  /* ---------- saboteur ---------- */
+  function sabotage(t) {
+    if (S.fase === "rol") {
+      S.fase = "bouw"; S.tot = t + 30000;
+      S.botBouwTijden = new Map(botsInGame.map(p => [p, t + 100]));
+      return meld();
+    }
+    if (S.fase === "bouw") {
+      if (t > S.tot) {
+        S.gelukt = S.bar >= 1; S.fase = "stem"; S.tot = t + 25000;
+        S.botStemTijden = new Map(botsInGame.map(p => [p, t + 1200 + Math.random() * 2000]));
+        return meld();
+      }
+      for (const [p, actietijd] of S.botBouwTijden) {
+        if (t < actietijd) continue;
+        if (p === S.sabo) {
+          saboteer(p);
+          const interval = niveau === "moeilijk" ? 2400 : niveau === "normaal" ? 3500 : 5000;
+          S.botBouwTijden.set(p, t + interval);
+        } else {
+          S.bar = Math.min(1, S.bar + 0.0075 / deel.length * 3);
+          S.botBouwTijden.set(p, t + 120);
+        }
+      }
+      if (S.bar >= 1) S.tot = Math.min(S.tot, t);
+    }
+    if (S.fase === "stem") {
+      let botGestemd = false;
+      for (const [p, stemtijd] of S.botStemTijden) {
+        if (t < stemtijd) continue;
+        const onschuldigen = deel.filter(q => q !== p && q !== S.sabo);
+        let doel;
+        if (p === S.sabo) doel = kies(onschuldigen.length ? onschuldigen : deel.filter(q => q !== p));
+        else {
+          const kansJuist = niveau === "moeilijk" ? 0.8 : niveau === "normaal" ? 0.6 : 0.35;
+          doel = Math.random() < kansJuist ? S.sabo : kies(onschuldigen.filter(q => q !== p)) || S.sabo;
+        }
+        S.stemmen.set(p, doel);
+        S.botStemTijden.delete(p);
+        botGestemd = true;
+      }
+      if (botGestemd) meld();
+    }
+    if (S.fase === "bouw" && S.bar >= 1) { S.tot = t; }
+    if (S.fase === "stem" && (t > S.tot || deel.every(p => S.stemmen.has(p)))) {
+      const telling = deel.map(p => [...S.stemmen.values()].filter(q => q === p).length), top = Math.max(...telling);
+      const verdacht = deel.filter((p, i) => telling[i] === top);
+      S.gepakt = top > 0 && verdacht.length === 1 && verdacht[0] === S.sabo;
+      S.fase = "onthul"; S.tot = t + 6000; piep(S.gepakt ? 800 : 120, 0.8, "sawtooth", 0.2); schud = 20; return meld();
+    }
+    if (S.fase === "onthul" && t > S.tot) {
+      const bouwers = deel.filter(p => p !== S.sabo);
+      // ploegpunt: gepakt = bouwers winnen, anders de saboteur
+      if (S.gepakt) return klaar(bouwers, "DE BOUWERS WINNEN!");
+      klaar([S.sabo]);
+    }
+  }
+
+  /* ---------- keukenchaos ---------- */
+  function startKeuken() {
+    const rollen = GameRules.keukenRollen(deel, Math.random);
+    S.variant = rollen.variant;
+    S.saboteurs = new Set(rollen.saboteurs);
+    S.fase = "koken";
+    S.tot = 0;
+    S.gerechtNr = 0;
+    S.gerechtenKlaar = 0;
+    S.vipGerechten = 0;
+    S.voortgang = 0;
+    S.voortgangDoel = deel.length * 3;
+    S.vipGerecht = null;
+    S.taakNummer = 0;
+    S.opdracht = null;
+    S.volgendeTaak = 0;
+    S.volgendSoort = null;
+    S.laatsteSoort = null;
+    S.event = null;
+    S.volgendEvent = 0;
+    S.fouten = [];
+    S.vertraging = 0;
+    S.panBrand = 0;
+    S.rook = 0;
+    S.melding = null;
+    S.meldingTot = 0;
+    S.stemmen = new Map();
+    S.stemDeadline = 0;
+    S.stemReden = "";
+    S.faseTot = 0;
+    S.gerechtStatistiek = null;
+    S.wisselNr = 0;
+    deel.forEach(p => { p.rol = S.saboteurs.has(p) ? "saboteur" : "kok"; p.rodePepers = 0; });
+  }
+
+  function startKeukenTaak(t) {
+    const gerecht = KEUKEN_GERECHTEN[S.gerechtNr];
+    if (!gerecht) return beginKeukenStem(t, "alle gerechten klaar");
+    const soort = S.volgendSoort || (Math.random() < 0.5 ? "snijden" : "roeren");
+    S.volgendSoort = null;
+    S.laatsteSoort = soort;
+    S.taakNummer++;
+    const id = S.taakNummer + ":" + S.gerechtNr + ":" + Math.floor(t);
+    const opdrachten = GameRules.keukenOpdrachten(deel, gerecht.ingrediënten, S.taakNummer - 1, soort);
+    S.opdracht = {
+      id, soort, ingrediënt: opdrachten[0].ingrediënt, gerecht: S.gerechtNr, start: t, deadline: t + 4000,
+      klok: t, antwoorden: new Map(),
+      taken: new Map(opdrachten.map(({ player, ingrediënt, soort: taakSoort }, index) => [
+        player, { id: id + ":" + index, ingrediënt, soort: taakSoort, gerecht: S.gerechtNr }
+      ])),
+      botAntwoordTijden: new Map(botsInGame.map(p => [p, t + 1200 * (0.4 + Math.random() * 0.2)]))
+    };
+    meld();
+  }
+
+  function keukenActie(p, actie, meldd = true) {
+    const opdracht = S.opdracht;
+    const taak = opdracht?.taken.get(p);
+    if (S.fase !== "koken" || !opdracht || !taak || !actie || typeof actie !== "object" || actie.taakId !== taak.id ||
+      opdracht.antwoorden.has(p) || nu() > opdracht.deadline || !Number.isInteger(actie.keuze)) return;
+    if (taak.soort === "snijden" && actie.keuze !== 0 && actie.keuze !== 1) return;
+    if (taak.soort === "roeren" && actie.keuze !== 0) return;
+    const fase = ((nu() - opdracht.klok) % 1200) / 1200;
+    opdracht.antwoorden.set(p, {
+      keuze: actie.keuze,
+      saboteer: actie.saboteer === true && p.rol === "saboteur",
+      groen: fase >= 0.38 && fase <= 0.62
+    });
+    if (meldd) meld(p);
+    return true;
+  }
+
+  function keukenBotActies(t) {
+    const opdracht = S.opdracht;
+    if (!opdracht) return;
+    for (const [p, actietijd] of opdracht.botAntwoordTijden) {
+      if (t < actietijd) continue;
+      opdracht.botAntwoordTijden.delete(p);
+      const taak = opdracht.taken.get(p);
+      if (!taak) continue;
+      const saboteerKans = niveau === "moeilijk" ? 0.85 : niveau === "normaal" ? 0.65 : 0.4;
+      keukenActie(p, {
+        taakId: taak.id,
+        keuze: 0,
+        saboteer: p.rol === "saboteur" && Math.random() < saboteerKans
+      }, false);
+    }
+  }
+
+  function keukenStem(p, doelId) {
+    if (S.fase !== "stemmen" || S.stemmen.has(p)) return;
+    const doel = doelId === "geen" ? null : deel.find(q => q.id === doelId);
+    if (doelId !== "geen" && !doel) return;
+    S.stemmen.set(p, doel);
+    piep(700, 0.1, "triangle", 0.1);
+    if (S.stemmen.size >= deel.length) { S.fase = "stemOnthullen"; S.faseTot = nu() + 5000; }
+    meld();
+  }
+
+  function keukenBotStemmen(t) {
+    let gewijzigd = false;
+    for (const [p, stemtijd] of S.botStemTijden) {
+      if (t < stemtijd) continue;
+      const onschuldigen = deel.filter(q => !S.saboteurs.has(q));
+      const kansJuist = niveau === "moeilijk" ? 0.8 : niveau === "normaal" ? 0.6 : 0.35;
+      let doel = null;
+      if (S.saboteurs.has(p)) {
+        doel = kies(deel.filter(q => q !== p));
+      } else if (S.saboteurs.size) {
+        doel = Math.random() < kansJuist
+          ? kies([...S.saboteurs])
+          : kies(onschuldigen.filter(q => q !== p)) || null;
+      } else if (Math.random() >= kansJuist) {
+        doel = kies(deel.filter(q => q !== p));
+      }
+      S.stemmen.set(p, doel);
+      S.botStemTijden.delete(p);
+      gewijzigd = true;
+    }
+    if (gewijzigd && S.stemmen.size >= deel.length) { S.fase = "stemOnthullen"; S.faseTot = t + 5000; }
+    if (gewijzigd) meld();
+  }
+
+  function beginKeukenStem(t, reden) {
+    if (S.fase !== "koken") return;
+    S.fase = "stemmen";
+    S.opdracht = null;
+    S.stemDeadline = t + 20000;
+    S.stemReden = reden;
+    S.botStemTijden = new Map(botsInGame.map(p => [p, t + 1200 + Math.random() * 2000]));
+    S.event = null;
+    meld();
+  }
+
+  function keukenEvent(t) {
+    const type = ["stroom", "wissel", "vip"][Math.floor(Math.random() * 3)];
+    if (type === "stroom") S.event = { type, label: "STROOMPANNE — alleen de vlam blijft zichtbaar", einde: t + 6000 };
+    else if (type === "wissel") {
+      const soort = S.opdracht?.soort || S.laatsteSoort || (Math.random() < 0.5 ? "snijden" : "roeren");
+      S.volgendSoort = soort === "snijden" ? "roeren" : "snijden";
+      S.event = { type, label: "POSTWISSEL — de volgende opdracht is anders", einde: t + 6000 };
+      S.wisselNr++;
+    } else {
+      S.event = { type, label: "VIP-BONNETJE — dit gerecht telt dubbel", einde: Infinity };
+      S.vipGerecht = S.gerechtNr;
+    }
+    if (!S.opdracht) meld();
+  }
+
+  function keukenFout(p, type, opdracht, taak, t, antwoord) {
+    const vip = S.event?.type === "vip" && S.vipGerecht === opdracht.gerecht;
+    S.fouten.push({ type, tijd: t + 8000 + Math.random() * 4000, gerecht: opdracht.gerecht, vip });
+    if (type === "verkeerd" && taak.ingrediënt.naam === "tomaat" && antwoord?.keuze === 1) p.rodePepers++;
+    if (type === "verkeerd" || type === "bedorven") S.vertraging = Math.min(4000, S.vertraging + 800);
+  }
+
+  function resolveKeukenTaak(t) {
+    const opdracht = S.opdracht;
+    if (!opdracht) return;
+    for (const p of deel) {
+      const taak = opdracht.taken.get(p);
+      const antwoord = opdracht.antwoorden.get(p);
+      let fout = null;
+      let teltMee = !!antwoord;
+      if (!antwoord) { fout = "bedorven"; teltMee = false; }
+      else if (antwoord.saboteer) {
+        fout = ["verkeerd", "klonter", "vlam"][Math.floor(Math.random() * 3)];
+        teltMee = fout !== "verkeerd";
+      } else if (taak.soort === "snijden" && antwoord.keuze !== 0) { fout = "verkeerd"; teltMee = false; }
+      else if (!antwoord.groen) fout = taak.soort === "snijden" ? "verkeerd" : "klonter";
+      if (fout) keukenFout(p, fout, opdracht, taak, t, antwoord);
+      if (teltMee) S.voortgang++;
+    }
+    S.opdracht = null;
+    if (S.voortgang >= S.voortgangDoel) {
+      const afgerond = S.gerechtNr;
+      S.gerechtenKlaar++;
+      if (S.vipGerecht === afgerond) {
+        S.vipGerechten++;
+        S.vipGerecht = null;
+        if (S.event?.type === "vip") S.event = null;
+        S.volgendEvent = t + 18000 + Math.random() * 8000;
+      }
+      S.gerechtNr++;
+      S.taakNummer = 0;
+      S.voortgang = 0;
+      if (S.gerechtNr >= 5) return beginKeukenStem(t, "vijf gerechten klaar");
+    }
+    S.volgendeTaak = t + 350 + S.vertraging;
+    S.vertraging = 0;
+    meld();
+  }
+
+  function verwerkKeukenFouten(t) {
+    const over = [];
+    for (const fout of S.fouten) {
+      if (fout.tijd > t) { over.push(fout); continue; }
+      if (fout.gerecht === S.gerechtNr && S.fase === "koken") S.voortgang = Math.max(0, S.voortgang - (fout.vip ? 2 : 1));
+      S.panBrand = fout.type === "vlam" ? t + 1500 : S.panBrand;
+      S.rook = Math.min(100, (S.rook || 0) + (fout.vip ? 40 : 20));
+      S.melding = {
+        verkeerd: "VERKEERD INGREDIËNT!",
+        klonter: "SAUS GEKLONTERD!",
+        vlam: "DE PAN STAAT IN BRAND!",
+        bedorven: "BEDORVEN INGREDIËNT!"
+      }[fout.type];
+      S.meldingTot = t + 1800;
+      meld();
+    }
+    S.fouten = over;
+    if (S.meldingTot < t) S.melding = null;
+    S.rook = Math.max(0, (S.rook || 0) - 0.12);
+  }
+
+  function keukenEinde() {
+    const punten = GameRules.keukenPuntverdeling(deel, S.stemmen, S.gerechtenKlaar, S.vipGerechten);
+    S.puntenRonde = punten;
+    const hoogste = Math.max(0, ...deel.map(p => punten.get(p) || 0));
+    const winnaars = deel.filter(p => (punten.get(p) || 0) === hoogste);
+    const gelijk = winnaars.length > 1;
+    S.fase = "einde";
+    scherm = "einde";
+    eind = nu();
+    winnaar = gelijk ? "GELIJKSPEL! KEUKENCHAOS!" : winnaars[0].naam + " WINT KEUKENCHAOS!";
+    deel.forEach(p => {
+      const delta = punten.get(p) || 0;
+      p.punten += delta;
+    });
+    meld();
+    deel.filter(p => !p.bot && p.conn?.open).forEach(p => p.conn.send({
+      uitslag: { won: !gelijk && winnaars.includes(p), gelijk, punten: p.punten }
+    }));
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => piep(f, 0.3, "triangle", 0.15), i * 130));
+  }
+
+  function bepaalKeukenStatistiek() {
+    const peperTop = Math.max(0, ...deel.map(p => p.rodePepers || 0));
+    const peperSpeler = peperTop ? deel.find(p => p.rodePepers === peperTop) : null;
+    S.gerechtStatistiek = peperSpeler
+      ? `${peperSpeler.naam} gooide ${peperTop} rode peper${peperTop === 1 ? "" : "s"} in de pan.`
+      : "Niemand gooide per ongeluk rode peper in de pan.";
+  }
+
+  function keukenUpdate(t) {
+    if (!S.tot) {
+      S.tot = t + 180000;
+      S.volgendeTaak = t;
+      S.volgendEvent = t + 18000 + Math.random() * 8000;
+    }
+    verwerkKeukenFouten(t);
+    if (S.fase === "koken") {
+      if (t >= S.tot) return beginKeukenStem(t, "tijd om");
+      if (S.event && S.event.type !== "vip" && t >= S.event.einde) {
+        S.event = null;
+        S.volgendEvent = t + 18000 + Math.random() * 8000;
+        if (!S.opdracht) meld();
+      }
+      if (!S.event && t >= S.volgendEvent) keukenEvent(t);
+      if (S.opdracht) keukenBotActies(t);
+      if (S.opdracht && t >= S.opdracht.deadline) resolveKeukenTaak(t);
+      else if (!S.opdracht && t >= S.volgendeTaak) startKeukenTaak(t);
+      return;
+    }
+    if (S.fase === "stemmen") keukenBotStemmen(t);
+    if (S.fase === "stemmen" && (t >= S.stemDeadline || S.stemmen.size >= deel.length)) {
+      S.fase = "stemOnthullen";
+      S.faseTot = t + 5000;
+      return meld();
+    }
+    if (S.fase === "stemOnthullen" && t >= S.faseTot) {
+      S.fase = "rollen";
+      S.faseTot = t + 5000;
+      return meld();
+    }
+    if (S.fase === "rollen" && t >= S.faseTot) {
+      S.fase = "statistiek";
+      S.faseTot = t + 6000;
+      bepaalKeukenStatistiek();
+      return meld();
+    }
+    if (S.fase === "statistiek" && t >= S.faseTot) keukenEinde();
+  }
+
+  function update(t) {
+    if (spel === "keuken") return keukenUpdate(t);
+    if (GameExtra.SPELLEN[spel]) return GameExtra.update(spel, S, t, extra);
+    const d = SPELLEN[spel].duur;
+    if (d) {
+      const rest = Math.ceil(d - (t - start) / 1000);
+      if (rest <= 0) return tijdOp();
+      if (rest <= 10 && rest !== vorigeTel) { vorigeTel = rest; piep(1000, 0.08); }
+    }
+    if (STICK.includes(spel)) stickSpel(t);
+    else ({ zwaard, freeze, schreeuw, teken: tekenspel, penalty, saboteur: sabotage })[spel](t);
+  }
+
+  /* ---------- tekenen ---------- */
+  function tekst(t, x, y, groot, kleur = "#fff", links, max) {
+    g.font = "700 " + groot + "px Fredoka, sans-serif"; g.textAlign = links ? "left" : "center"; g.textBaseline = "middle";
+    g.lineJoin = "round"; g.lineWidth = Math.max(4, groot / 7); g.strokeStyle = "#111"; g.strokeText(t, x, y, max);
+    g.fillStyle = kleur; g.fillText(t, x, y, max);
+  }
+  // avatar-emoji; kijkt mee in de looprichting
+  function gezicht(p, x, y, groot, spiegel) {
+    g.save(); g.translate(x, y); if (spiegel) g.scale(-1, 1);
+    tekst(p.avatar, 0, 2, groot); g.restore();
+  }
+  function bol(x, y, r, kleur) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = kleur; g.fill(); if (r >= 9 && kleur.length === 7) { g.lineWidth = 4; g.strokeStyle = "#111"; g.stroke(); } }
+  function kaart(x, y, b, h, kleur) { g.fillStyle = "#111"; g.beginPath(); g.roundRect(x, y + 7, b, h, 22); g.fill(); g.fillStyle = kleur; g.beginPath(); g.roundRect(x, y, b, h, 22); g.fill(); g.lineWidth = 5; g.strokeStyle = "#111"; g.stroke(); }
+  function balk(x, y, b, deelVol, kleur) { kaart(x, y, b, 24, "#ffffff"); g.fillStyle = kleur; g.beginPath(); g.roundRect(x + 4, y + 4, Math.max(0.1, (b - 8) * deelVol), 16, 8); g.fill(); }
+  function lijn(x1, y1, x2, y2, dik, kleur) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = kleur; g.lineWidth = dik; g.lineCap = "round"; g.stroke(); }
+
+  function lobby() {
+    tekst("PRIEM PARTY", W / 2, 85, 110, "#ffd93d");
+    tekst(!leider ? "Scan de QR-code. De eerste is spelleider!" : "⭐ Spelleider " + leider.naam + (!modus ? " kiest solo of multiplayer" : " kiest een spel") + (slot ? "  🔒" : "") + (kerst ? "  🎄" : "") + (testmodus ? "  🧪" : ""), W / 2, 180, 38);
+    Object.entries(SPELLEN).filter(([k]) => !uitgezet.has(k) && zichtbaar(k)).forEach(([, s], i) => {
+      const x = 30 + (i % 3) * 415, y = 232 + Math.floor(i / 3) * 105;
+      kaart(x, y, 390, 90, s.kleur); tekst(s.naam, x + 195, y + 32, 32, "#fff", false, 370);
+      g.font = "500 17px Fredoka, sans-serif"; g.textAlign = "center"; g.fillStyle = "#fff"; g.fillText(s.uitleg, x + 195, y + 68, 366);
+    });
+    [...spelers].sort((a, b) => b.punten - a.punten).forEach((p, i) => {
+      const status = netwerkStatus(p) === "weg" ? "  🔴 weg" : netwerkStatus(p) === "traag" ? "  🟠 traag" : "  🟢";
+      const veelSpelers = spelers.length > 8, kolom = veelSpelers ? Math.floor(i / 8) : 0, rij = veelSpelers ? i % 8 : i;
+      // avatar los tekenen, anders wordt hij samen met de tekst platgedrukt
+      const lx = veelSpelers ? 1280 + kolom * 155 : 1320, ly = 260 + rij * (veelSpelers ? 44 : 52), gr = veelSpelers ? 18 : 36, ruimte = veelSpelers ? 150 : 270, kant = gr * 1.4;
+      if (p.avatar) tekst(p.avatar, lx + gr * 0.55, ly, gr);
+      tekst((p === leider ? "⭐ " : "") + p.naam + "  " + p.punten + status, lx + kant, ly, gr, p.kleur, true, ruimte - kant);
+    });
+    if (melding) tekst(melding, W / 2, 218, 26, "#ffb3b3");
+    tekst(audio ? "" : "Klik op dit scherm voor geluid", 640, H - 30, 26);
+  }
+
+  function netwerkbeeld() {
+    const problemen = deel.filter(p => !p.bot && netwerkStatus(p) !== "verbonden");
+    if (!problemen.length) return;
+    const zichtbaar = problemen.slice(0, 5);
+    const hoogte = 20 + zichtbaar.length * 38 + (problemen.length > zichtbaar.length ? 30 : 0);
+    g.fillStyle = "#111d"; g.beginPath(); g.roundRect(16, 60, 390, hoogte, 14); g.fill();
+    zichtbaar.forEach((p, i) => {
+      const status = netwerkStatus(p), weg = status === "weg";
+      tekst((weg ? "🔴 " : "🟠 ") + p.naam + (weg ? ": verbinding weg · probeert opnieuw" : ": trage verbinding"), 32, 80 + i * 38, 24, weg ? "#ff7777" : "#ffd93d", true, 356);
+    });
+    if (problemen.length > zichtbaar.length) tekst("+" + (problemen.length - zichtbaar.length) + " spelers met verbindingsproblemen", 32, 80 + zichtbaar.length * 38, 22, "#fff", true, 356);
+  }
+
+  function kerstEffecten(t) {
+    if (!kerst || minderBeweging.matches) return;
+    g.save(); g.globalAlpha = 0.75; g.fillStyle = "#ffffff";
+    for (const vlok of kerstVlokken) {
+      const x = ((vlok.x + Math.sin(t / 1000 + vlok.y) * 14 + t / 1000 * vlok.drift) % W + W) % W;
+      const y = (vlok.y + t / 1000 * vlok.snelheid) % H;
+      g.beginPath(); g.arc(x, y, vlok.r, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  }
+
+  function arena(t) {
+    const ring = (r, kleur, dik) => { g.beginPath(); g.arc(W / 2, H / 2, r, 0, 7); g.strokeStyle = kleur; g.lineWidth = dik; g.stroke(); };
+    if (spel === "rendier") {
+      g.fillStyle = "#c8ebf8"; g.fillRect(0, 0, W, H);
+      g.fillStyle = "#eaf8ff"; g.beginPath(); g.roundRect(55, 55, W - 110, H - 110, 110); g.fill();
+      g.strokeStyle = "#d4edf8"; g.lineWidth = 115; g.setLineDash([55, 25]);
+      g.beginPath(); g.roundRect(120, 120, W - 240, H - 240, 150); g.stroke(); g.setLineDash([]);
+      tekst("🏠", 165, 140, 90); tekst("🏠", W - 165, H - 145, 90);
+      for (const [x, y] of [[350, 130], [650, 105], [970, 790], [1280, 790], [1440, 430]]) tekst("🎄", x, y, 65);
+      for (const ijs of S.ijs) {
+        g.beginPath(); g.ellipse(ijs.x, ijs.y, ijs.r, ijs.r * 0.58, -0.2, 0, Math.PI * 2);
+        g.fillStyle = "#93d9ef"; g.fill(); g.strokeStyle = "#ffffff"; g.lineWidth = 5; g.stroke();
+        tekst("❄️", ijs.x, ijs.y, 30);
+      }
+      for (const cadeau of S.cadeaus) tekst("🎁", cadeau.x, cadeau.y + Math.sin(t / 250 + cadeau.x) * 4, 38);
+      if (S.gouden) {
+        const puls = (Math.sin(t / 130) + 1) / 2;
+        g.save(); g.globalAlpha = 0.35 + puls * 0.35; g.fillStyle = "#ffd93d";
+        g.beginPath(); g.arc(S.gouden.x, S.gouden.y, 30 + puls * 8, 0, Math.PI * 2); g.fill(); g.restore();
+        tekst("🎁", S.gouden.x, S.gouden.y, 54);
+        tekst("+3", S.gouden.x, S.gouden.y + 38, 20, "#9b1c31");
+      }
+      for (const pop of S.sneeuwpoppen) tekst("⛄", pop.x, pop.y, 52);
+      tekst("RAAP CADEAUS • PAS OP VOOR IJS", W / 2, 44, 25, "#24627a");
+    } else if (spel === "sumo") {
+      bol(W / 2, H / 2 + 18, S.straal + 34, "#4a2f1a"); bol(W / 2, H / 2, S.straal + 30, "#b8864e"); bol(W / 2, H / 2, S.straal, "#e3bf85");
+      ring(S.straal, "#8a6a2f", 22); g.setLineDash([26, 8]); ring(S.straal, "#f0d98c", 16); g.setLineDash([]);
+      g.fillStyle = "#fff"; g.fillRect(W / 2 - 62, H / 2 - 45, 12, 90); g.fillRect(W / 2 + 50, H / 2 - 45, 12, 90);
+    } else { g.strokeStyle = "#111"; g.lineWidth = 10; g.strokeRect(0, 0, W, H); }
+    for (const q of S.sporen) bol(q.x, q.y, 5, q.p.kleur);
+    for (const m of S.munten) { g.beginPath(); g.ellipse(m.x, m.y, 18 * Math.abs(Math.sin(t / 200 + m.x)) + 3, 21, 0, 0, 7); g.fillStyle = "#ffe600"; g.fill(); }
+    for (const p of deel) {
+      if (!p.leeft) continue;
+      if (spel === "rendier") {
+        if (p.sprint > 0) { g.globalAlpha = 0.5; tekst("✨", p.x - p.vx * 2, p.y - p.vy * 2, 36); g.globalAlpha = 1; }
+        tekst("🛷", p.x, p.y, 48);
+        bol(p.x, p.y + 30, 8, p.kleur);
+        tekst(p.naam + " 🎁" + p.buit, p.x, p.y + 58, 22, p.kleur, false, 190);
+        continue;
+      }
+      const r = spel === "spoor" ? 11 : 30;
+      if (spel !== "spoor") { g.beginPath(); g.ellipse(p.x, p.y + 24, 30, 12, 0, 0, 7); g.fillStyle = "#0005"; g.fill(); if (p.sprint > 0) { g.globalAlpha = 0.35; bol(p.x - p.vx * 2, p.y - p.vy * 2, r, p.kleur); g.globalAlpha = 1; } }
+      bol(p.x, p.y, r, p.kleur);
+      if (spel !== "spoor") { if (p.avatar) gezicht(p, p.x, p.y - 2, 46, p.lx < 0); else for (const o of [-11, 11]) { bol(p.x + o, p.y - 6, 8, "#fff"); bol(p.x + o + p.jx * 4, p.y - 6 + p.jy * 4, 4, "#000"); } if (spel === "sumo") { g.fillStyle = "#222"; g.fillRect(p.x - 27, p.y + 9, 54, 11); bol(p.x, p.y - 33, 9, "#222"); } }
+      if (spel === "bom" && p === S.drager) { tekst("💣", p.x, p.y - 60, 60); bol(p.x, p.y + 12, 11 + Math.sin(t / Math.max(30, (S.lont - t) / 60)) * 5, "#ff0000"); }
+      if (spel === "munt") tekst(p.buit, p.x, p.y - 52, 34, "#ffe600");
+      tekst(p.naam, p.x, p.y + r + 24, 26, p.kleur);
+    }
+  }
+
+  function beweegbeeld(t) {
+    if (spel === "zwaard") {
+      for (const d of S.dingen) tekst(d.t, d.x, d.y, 54, d.bom ? "#ff5252" : "#fff");
+      deel.forEach((p, i) => {
+        g.shadowColor = p.kleur; g.shadowBlur = 30; lijn(p.basis, H - 20, p.tx, p.ty, 18, p.kleur); lijn(p.basis, H - 20, p.tx, p.ty, 7, "#fff"); g.shadowBlur = 0;
+        bol(p.basis, H - 20, 16, "#888888"); tekst(p.naam + "  " + p.buit, baan(p), 90, 36, p.kleur);
+      });
+      return;
+    }
+    if (spel === "freeze") {
+      const rood = S.rood && scherm === "spel";
+      g.fillStyle = rood ? "#b3202e" : "#2a9d4b"; g.fillRect(-W, -H, W * 3, H * 3);
+      // de pop bovenaan draait zich om
+      bol(W / 2, 105, 65, "#ffd9b3"); g.fillStyle = "#5a3418"; g.beginPath(); g.arc(W / 2, 105, 65, rood ? Math.PI : 0, rood ? 0 : 7); g.fill();
+      if (rood) { for (const o of [-25, 25]) { bol(W / 2 + o, 92, 15, "#ffffff"); bol(W / 2 + o, 92, 7, "#e00000"); } }
+      tekst(rood ? "STIL!" : "LOPEN!", W / 2 + 280, 95, 80, "#ffd93d");
+    } else tekst("🌕", W / 2, 90, 100);
+    g.fillStyle = "#fff5"; g.fillRect(0, 170, W, 6);
+    for (const p of deel) {
+      const x = baan(p), y = H - 90 - Math.min(1, p.weg) * (H - 260);
+      tekst(spel === "freeze" ? "🏃" : "🚀", x, y, 70); bol(x, y + 48, 12, p.kleur); tekst(p.naam, x, H - 25, 34, p.kleur);
+    }
+  }
+
+  function tekenbeeld(t) {
+    if (S.nr < 0 || !S.tekenaar) return;
+    kaart(330, 110, 940, 700, "#ffffff");
+    for (const l of S.lijnen) lijn(330 + l[0] * 940, 110 + l[1] * 700, 330 + l[2] * 940, 110 + l[3] * 700, 9, "#111111");
+    tekst(S.tekenaar.naam + " tekent", W / 2, 55, 48, S.tekenaar.kleur);
+    tekst(S.pauze ? "Het was: " + S.woord.toUpperCase() : S.woord.split("").map(() => "_").join(" "), W / 2, 855, 56, "#ffd93d");
+    S.gokken.forEach((q, i) => tekst(q.t, 20, 150 + i * 55, 30, q.k, true, 290));
+    [...deel].sort((a, b) => b.buit - a.buit).forEach((p, i) => tekst((S.juist.has(p) ? "✅ " : "") + p.naam + " " + p.buit, 1300, 150 + i * 55, 32, p.kleur, true, 290));
+    if (!S.pauze) tekst("⏱ " + Math.max(0, Math.ceil((S.tot - t) / 1000)), 1500, 55, 48);
+  }
+
+  function penaltybeeld(t) {
+    if (S.nr < 0) return;
+    g.fillStyle = "#238a3c"; g.fillRect(-W, 620, W * 3, H);
+    const vak = n => [520 + (n % 3) * 280, 280 + Math.floor(n / 3) * 200];
+    g.strokeStyle = "#ffffff55"; g.lineWidth = 2; for (let x = 380; x <= 1220; x += 40) lijn(x, 180, x, 620, 2, "#fff4"); for (let y = 180; y <= 620; y += 40) lijn(380, y, 1220, y, 2, "#fff4");
+    lijn(380, 180, 1220, 180, 16, "#fff"); lijn(380, 180, 380, 620, 16, "#fff"); lijn(1220, 180, 1220, 620, 16, "#fff");
+    const k = S.bal ? Math.min(1, (t - S.bal) / 600) : 0;
+    let kx = 800, ky = 450, bx = 800, by = 780;
+    if (S.bal) { const [dx, dy] = vak(S.duik), [sx, sy] = vak(S.schot); kx += (dx - 800) * k; ky += (dy - 450) * k; bx += (sx - 800) * k; by += (sy - 780) * k; }
+    tekst("🧤", kx, ky, 120); bol(kx, ky + 90, 30, S.keeper.kleur); tekst("⚽", bx, by, 90 - k * 30);
+    tekst("Trapt: " + S.trapper.naam, 190, 690, 40, S.trapper.kleur); tekst("Keept: " + S.keeper.naam, 1410, 690, 40, S.keeper.kleur);
+    if (S.bal && k === 1) tekst(S.red ? "GERED!" : "GOAL!", W / 2, 110, 130, S.red ? "#00e5ff" : "#ffd93d");
+    else tekst((S.schot != null ? "✅" : "🤔") + " schutter   " + (S.duik != null ? "✅" : "🤔") + " keeper", W / 2, 100, 48);
+    deel.forEach((p, i) => tekst(p.naam + " " + p.buit, baan(p), 860, 32, p.kleur));
+  }
+
+  function keukenbeeld(t) {
+    g.fillStyle = "#18211f"; g.fillRect(0, 0, W, H);
+    for (let x = 0; x < W; x += 110) for (let y = 0; y < H; y += 86) {
+      g.fillStyle = ((x / 110 + y / 86) % 2) ? "#202b27" : "#1c2623";
+      g.fillRect(x + 3, y + 3, 104, 80);
+    }
+    if (S.fase === "koken") {
+      const resterend = Math.max(0, S.tot - t), seconden = Math.ceil(resterend / 1000);
+      kaart(300, 60, 1000, 88, "#33453d");
+      balk(325, 82, 680, resterend / 180000, seconden <= 15 ? "#e63946" : "#3aaf65");
+      tekst("⏱ " + Math.floor(seconden / 60) + ":" + String(seconden % 60).padStart(2, "0"), 1170, 105, 54, seconden <= 15 ? "#ff7777" : "#fff");
+      tekst("KEUKENCHAOS", W / 2, 185, 48, "#ffd93d");
+
+      for (let i = 0; i < KEUKEN_GERECHTEN.length; i++) {
+        const x = 65 + i * 295, klaarGerecht = i < S.gerechtNr;
+        kaart(x, 245, 270, 125, klaarGerecht ? "#2a7947" : i === S.gerechtNr ? "#c56a30" : "#3a4742");
+        tekst(klaarGerecht ? "✅ " + KEUKEN_GERECHTEN[i].naam : KEUKEN_GERECHTEN[i].naam, x + 135, 282, 27, "#fff", false, 245);
+        const gevuld = i === S.gerechtNr ? S.voortgang / Math.max(1, S.voortgangDoel) : klaarGerecht ? 1 : 0;
+        balk(x + 18, 330, 234, gevuld, "#67d68c");
+      }
+
+      kaart(100, 430, 360, 250, "#33453d");
+      tekst("LOPENDE BAND", 280, 470, 32, "#ffd93d");
+      g.fillStyle = "#48554f"; g.fillRect(135, 525, 290, 76);
+      for (let x = 145 + (t / 15 % 60); x < 420; x += 60) bol(x, 563, 8, "#b8b8b8");
+      tekst(S.opdracht ? "📱" : "🍽️", 280, 555, 64);
+      tekst(S.opdracht ? "EIGEN OPDRACHT" : "NIEUWE BESTELLING", 280, 635, 25);
+
+      kaart(590, 405, 420, 335, "#3b4a43");
+      tekst(S.gerechtNr < 5 ? KEUKEN_GERECHTEN[S.gerechtNr].naam : "Bestelling klaar", W / 2, 450, 36, "#fff");
+      g.beginPath(); g.ellipse(W / 2, 590, 150, 88, 0, 0, Math.PI * 2);
+      g.fillStyle = "#171b19"; g.fill(); g.strokeStyle = "#a9b5ad"; g.lineWidth = 16; g.stroke();
+      g.beginPath(); g.ellipse(W / 2, 575, 120, 60, 0, 0, Math.PI * 2);
+      g.fillStyle = S.rook > 8 ? "#685b48" : "#bd5e32"; g.fill();
+      if (S.rook > 8) {
+        const rookwolken = Math.min(5, Math.ceil(S.rook / 20));
+        for (let i = 0; i < rookwolken; i++) tekst("💨", W / 2 + (i - (rookwolken - 1) / 2) * 55, 550 - (i % 2) * 30, 58);
+      } else tekst("🍲", W / 2, 566, 74);
+      g.fillStyle = "#515b56"; g.fillRect(755, 670, 90, 24);
+      if (S.panBrand > t) tekst("🔥", W / 2, 700, 50, "#ffb52e");
+      if (S.event?.type === "vip") tekst("⭐ VIP-BONNETJE", W / 2, 770, 30, "#ffd93d");
+
+      kaart(1120, 430, 390, 300, "#33453d");
+      tekst("IEDEREEN EEN EIGEN TAAK", 1315, 470, 27, "#ffd93d", false, 360);
+      if (S.opdracht) {
+        tekst("Opdrachten binnen: " + S.opdracht.antwoorden.size + "/" + deel.length, 1315, 540, 30, "#fff", false, 360);
+        tekst("Jouw telefoon toont jouw eigen ingrediënt en actie.", 1315, 590, 23, "#d5e0d9", false, 350);
+        tekst("Voer je opdracht binnen 4 seconden uit.", 1315, 635, 23, "#ffd93d", false, 350);
+        tekst("Volg alleen de instructies op je telefoon.", 1315, 680, 21, "#fff", false, 350);
+      }
+      if (S.event?.type === "stroom") {
+        g.fillStyle = "rgba(0,0,0,0.94)"; g.fillRect(0, 0, W, H);
+        tekst("🔥", W / 2, 700, 64, "#ffb52e");
+      } else {
+        if (S.event) tekst(S.event.label, W / 2, 820, 32, S.event.type === "vip" ? "#ffd93d" : "#fff");
+        if (S.melding && S.meldingTot > t) tekst(S.melding, W / 2, 865, 34, "#ff725e");
+      }
+      return;
+    }
+
+    if (S.fase === "stemmen") {
+      tekst("DE KEUKEN IS DICHT!", W / 2, 220, 82, "#ffd93d");
+      tekst(S.stemReden === "tijd om" ? "De timer is op!" : "Alle vijf gerechten zijn klaar!", W / 2, 310, 38);
+      tekst("Bespreek het en stem nu op je telefoon", W / 2, 400, 42);
+      tekst("Stemmen binnen: " + S.stemmen.size + "/" + deel.length, W / 2, 510, 48);
+      tekst("⏱ " + Math.ceil(Math.max(0, S.stemDeadline - t) / 1000), W / 2, 610, 64, "#fff");
+      if (S.melding && S.meldingTot > t) tekst(S.melding, W / 2, 710, 34, "#ff725e");
+      return;
+    }
+    if (S.melding && S.meldingTot > t) tekst(S.melding, W / 2, H - 55, 30, "#ff725e");
+    const telling = new Map(deel.map(p => [p, 0]));
+    let geenStemmen = 0;
+    for (const doel of S.stemmen.values()) {
+      if (doel) telling.set(doel, telling.get(doel) + 1);
+      else geenStemmen++;
+    }
+    if (S.fase === "stemOnthullen") {
+      tekst("DE STEMMEN ZIJN BINNEN", W / 2, 150, 68, "#ffd93d");
+      deel.forEach((p, i) => {
+        const x = 360 + (i % 4) * 300, y = 290 + Math.floor(i / 4) * 180;
+        kaart(x, y, 250, 125, p.kleur);
+        tekst(p.naam, x + 125, y + 42, 30, "#fff", false, 220);
+        tekst("🗳️ " + telling.get(p), x + 125, y + 91, 32);
+      });
+      kaart(660, 700, 280, 90, "#48554f"); tekst("Geen saboteur: " + geenStemmen, 800, 745, 28);
+      return;
+    }
+    if (S.fase === "rollen") {
+      tekst(S.saboteurs.size ? "DIT WAREN DE SABOTEUR(S)!" : "ER WAS GEEN SABOTEUR!", W / 2, 210, 68, "#ffd93d");
+      deel.filter(p => S.saboteurs.has(p)).forEach((p, i) => {
+        kaart(W / 2 - 250 + i * 500, 360, 440, 190, p.kleur);
+        tekst("😈 " + p.naam, W / 2 - 30 + i * 500, 455, 56, "#fff");
+      });
+      tekst("Voltooide gerechten: " + S.gerechtenKlaar + "/5", W / 2, 665, 42);
+      return;
+    }
+    if (S.fase === "statistiek") {
+      tekst("KEUKENSTATISTIEK", W / 2, 260, 64, "#ffd93d");
+      tekst(S.gerechtStatistiek || "", W / 2, 390, 48, "#fff", false, 1250);
+      tekst("Gerechten klaar: " + S.gerechtenKlaar + "  ·  VIP-gerechten: " + S.vipGerechten, W / 2, 520, 36);
+    }
+  }
+
+  function sabobeeld(t) {
+    const rest = Math.max(0, Math.ceil((S.tot - t) / 1000));
+    if (S.fase === "rol") return;
+    tekst("🚀", W / 2, 640 - S.bar * 300, 200);
+    balk(300, 790, 1000, S.bar, "#2a9d4b"); tekst("Raket: " + Math.floor(S.bar * 100) + "%", W / 2, 745, 44);
+    if (S.fase === "bouw") { tekst("BOUWEN! " + rest, W / 2, 100, 80, "#ffd93d"); tekst("Eén van jullie saboteert...", W / 2, 180, 34); }
+    if (S.fase === "stem") { tekst((S.gelukt ? "De raket is af! " : "De raket is niet af! ") + "Wie was het? " + rest, W / 2, 110, 56, "#ffd93d"); tekst("Praat erover en stem op je gsm", W / 2, 190, 34); }
+    if (S.fase === "onthul") { tekst("De saboteur was " + S.sabo.naam + "!", W / 2, 110, 80, S.sabo.kleur); tekst(S.gepakt ? "Betrapt! 🎉" : "Ontsnapt! 😈", W / 2, 210, 60); }
+    deel.forEach(p => tekst((S.fase === "stem" && S.stemmen.has(p) ? "✅ " : "") + p.naam, baan(p), 865, 32, p.kleur));
+  }
+
+  function pijlen(t) {
+    if (["teken", "penalty", "saboteur"].includes(spel) || GameExtra.SPELLEN[spel]) return;
+    const wip = Math.sin(t / 120) * 12;
+    deel.forEach(p => {
+      const x = STICK.includes(spel) ? p.x : baan(p);
+      const y = (STICK.includes(spel) ? p.y - 75 : spel === "zwaard" ? p.ty - 40 : H - 150) + wip;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x - 30, y - 45); g.lineTo(x - 12, y - 45); g.lineTo(x - 12, y - 85); g.lineTo(x + 12, y - 85); g.lineTo(x + 12, y - 45); g.lineTo(x + 30, y - 45); g.closePath();
+      g.fillStyle = p.kleur; g.fill(); g.lineWidth = 6; g.strokeStyle = "#111"; g.stroke();
+      tekst(metAvatar(p), x, y - 112, 40, p.kleur);
+    });
+  }
+
+  function podium(titel) {
+    g.fillStyle = "#000b"; g.fillRect(-W, -H, W * 3, H * 3); tekst(titel, W / 2, 130, 100, "#ffd93d");
+    const wie = modus === "solo" ? [...deel] : [...new Set([...spelers, ...botsInGame])];
+    const top = wie.sort((a, b) => b.punten - a.punten);
+    [[1, 520, 230], [0, 800, 330], [2, 1080, 170]].forEach(([i, x, h]) => {
+      const p = top[i]; if (!p) return;
+      kaart(x - 120, H - 80 - h, 240, h, p.kleur); tekst(i + 1, x, H - 80 - h / 2, 80);
+      tekst((i ? "" : "👑 ") + metAvatar(p), x, H - 130 - h, 48); tekst(p.punten + " punten", x, H - 35, 32);
+    });
+  }
+
+  function beeld(t) {
+    const dpr = window.devicePixelRatio || 1, bw = Math.round(innerWidth * dpr), bh = Math.round(innerHeight * dpr);
+    if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px"; }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
+    const s = Math.min(c.width / W, c.height / H);
+    const trilling = minderBeweging.matches ? 0 : schud;
+    g.setTransform(s, 0, 0, s, (c.width - W * s) / 2 + (Math.random() - 0.5) * trilling, (c.height - H * s) / 2 + (Math.random() - 0.5) * trilling);
+    schud *= 0.88; qr.style.display = scherm === "lobby" && !slot ? "block" : "none";
+    if (scherm === "lobby") lobby();
+    else {
+      if (STICK.includes(spel)) arena(t);
+      else if (spel === "teken") tekenbeeld(t);
+      else if (spel === "penalty") penaltybeeld(t);
+      else if (spel === "saboteur" && !GameExtra.SPELLEN.saboteur) sabobeeld(t);
+      else if (spel === "keuken") keukenbeeld(t);
+      else if (GameExtra.SPELLEN[spel]) GameExtra.draw(spel, S, t, extra);
+      else beweegbeeld(t);
+      tekst(SPELLEN[spel].naam, 20, 35, 36, "#fff", true);
+      const duur = SPELLEN[spel].duur;
+      if (scherm === "spel" && duur) {
+        const rest = Math.max(0, duur - Math.max(0, t - start) / 1000), rood = rest <= 10;
+        balk(W / 2 - 250, 4, 500, rest / duur, rood ? "#e63946" : "#2a9d4b");
+        tekst("⏱ " + Math.ceil(rest), W - 110, 45, rood ? 60 + 8 * Math.sin(t / 100) : 48, rood ? "#ff7a7a" : "#fff");
+      }
+      if (scherm === "uitleg") {
+        if (start - t > 3000) {
+          kaart(W / 2 - 540, H / 2 - 250, 1080, 500, "#2456c7");
+          tekst((ronde ? "Ronde " + ronde + "/" + rij.length + ": " : "") + SPELLEN[spel].naam, W / 2, H / 2 - 175, 70, "#ffd93d");
+          const stappen = STAPPEN[spel] || [SPELLEN[spel].uitleg];
+          stappen.forEach((regel, i) => tekst((stappen.length > 1 ? (i + 1) + ". " : "") + regel, W / 2, H / 2 - 112 + i * 40, 28, "#fff", false, 1020));
+          tekst("Tik op 'Ik snap het' op je gsm", W / 2, H / 2 + 20, 38);
+          const mensen = deel.filter(p => !p.bot);
+          mensen.forEach((p, i) => tekst((S.klaar.has(p) ? "✅ " : "⏳ ") + metAvatar(p), W / 2 + ((i % 4) - (Math.min(mensen.length, 4) - 1) / 2) * 250, H / 2 + 80 + Math.floor(i / 4) * 50, 34, p.kleur, false, 230));
+          tekst("Start vanzelf over " + Math.ceil((start - t) / 1000) + " s", W / 2, H / 2 + 225, 24);
+        } else {
+          pijlen(t);
+          tekst(Math.max(1, Math.ceil((start - t) / 1000)), W / 2, 260, 160, "#ffd93d");
+        }
+      }
+    }
+    if (scherm !== "lobby") netwerkbeeld();
+    kerstEffecten(t);
+    deeltjes = deeltjes.filter(d => { d.x += d.vx; d.y += d.vy; d.vx *= 0.93; d.vy *= 0.93; g.globalAlpha = Math.max(0, d.t / 35); bol(d.x, d.y, d.r, d.kleur); return --d.t > 0; });
+    g.globalAlpha = 1;
+    kreten = kreten.filter(k => { tekst(k.t, k.x, k.y - (50 - k.n), k.groot, k.kleur); return --k.n > 0; });
+    if (scherm === "einde") {
+      if (t - eind < 2500) tekst(winnaar, W / 2, H / 2, 120, "#ffd93d");
+      else podium(ronde && ronde >= rij.length ? "KAMPIOEN!" : ronde ? "Tussenstand" : "Podium");
+      if (Math.random() < 0.12) stof(Math.random() * W, Math.random() * H * 0.5, kies(KLEUREN.slice(0, 6)), 30, 9);
+    }
+    bellen = bellen.filter(e => { const y = H - 130 - (130 - e.n) * 1.6; kaart(e.x - 60, y - 55, 120, 100, "#ffffff"); tekst(e.t, e.x, y - 6, 58); tekst(metAvatar(e.p), e.x, y + 66, 28, e.p.kleur); return --e.n > 0; });
+  }
+
+  let vorige = 0, rest = 0;
+  (function lus(t = nu()) {
+    requestAnimationFrame(lus);
+    rest = Math.min(rest + t - (vorige || t), 100); vorige = t;
+    for (; rest >= 1000 / 60; rest -= 1000 / 60) {
+      if (scherm === "uitleg") {
+        if (t >= start) { scherm = "spel"; start = t; if (spel === "freeze") { S.wissel = t + 3000; S.sinds = t; } if (spel === "bom") { S.lont = t + 12000 + Math.random() * 6000; S.vrij = t + 1200; } update(t); if (scherm === "spel") meld(); }
+        else if (start - t <= 3000 && Math.ceil((start - t) / 1000) !== vorigeTel) { vorigeTel = Math.ceil((start - t) / 1000); piep(440, 0.2, "triangle", 0.12); }
+      } else if (scherm === "spel") update(t);
+      else if (scherm === "einde" && t - eind > 6500) {
+        if (ronde && ronde < rij.length) { ronde++; const volgende = rij[ronde - 1]; scherm = "lobby"; begin(volgende); if (scherm === "lobby") naarLobby(); }
+        else naarLobby();
+      }
+    }
+    beeld(t);
+  })();
+}
+</script></body></html>
