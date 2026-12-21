@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { bindRoomConnections } = require("../game-connections.js");
+const { bindRoomConnections } = require("./game-connections.js");
 
 class FakePeer {
   handlers = new Map();

@@ -10,6 +10,11 @@
     saboteur:  { naam: "Saboteur", duur: 0, min: 3, kleur: "#555b6e", uitleg: "Bouw om de beurt de raket. Eén mist expres: stem die eruit!" }
   };
   const NIVEAU = { makkelijk: 0, normaal: 1, moeilijk: 2 };
+  const MIK_PROFIELEN = [
+    { naam: "makkelijk", tempo: 1100, marge: 0.18 },
+    { naam: "normaal", tempo: 800, marge: 0.13 },
+    { naam: "moeilijk", tempo: 550, marge: 0.07 }
+  ];
   const kans = a => a[Math.random() * a.length | 0];
   const baan = (c, p) => c.W * (c.deel.indexOf(p) + 1) / (c.deel.length + 1);
   const besten = (c, f) => { const top = Math.max(...c.deel.map(f)); return c.deel.filter(p => f(p) === top); };
@@ -17,18 +22,101 @@
 
   const KLEUR4 = ["#e63946", "#ffd93d", "#2ec4ff", "#3cd65c"];
   const TOON = [262, 330, 392, 523];
+  let saboP5 = null, saboP5Canvas = null, saboP5Klaar = false, saboP5Frame = null;
+
+  function tekenSaboteurP5(t, vol, mis, c, finale = null) {
+    if (!window.p5) return false;
+    if (!saboP5) {
+      const houder = document.createElement("div");
+      houder.style.cssText = "position:fixed;left:-2000px;top:0;width:1px;height:1px;overflow:hidden;pointer-events:none";
+      document.body.append(houder);
+      saboP5 = new window.p5(p => {
+        p.setup = () => {
+          p.pixelDensity(1);
+          saboP5Canvas = p.createCanvas(c.W, c.H).elt;
+          p.noLoop(); saboP5Klaar = true;
+        };
+        p.draw = () => {
+          if (!saboP5Frame) return;
+          p.clear();
+          const eind = saboP5Frame.finale;
+          const voortgang = eind ? Math.max(0, Math.min(1, (saboP5Frame.t - eind.van) / 3200)) : 0;
+          const vlucht = eind && eind.soort === "bouwers" ? voortgang : 0;
+          const ontploft = eind && eind.soort === "saboteur" && voortgang > 0.16;
+          const cx = p.width / 2, basis = 660 - saboP5Frame.vol * 210 - vlucht * 1050;
+          const vol = saboP5Frame.vol, flakker = Math.sin(saboP5Frame.t / 85) * 10;
+          const fout = saboP5Frame.mis || (eind && eind.soort === "saboteur" && voortgang > 0.06);
+          const romp = 178 * Math.min(1, vol * 2);
+          p.push(); p.translate(cx, 0); p.noStroke();
+          if (!eind) {
+            p.fill(0, 0, 0, 34); p.ellipse(0, basis + 10, 190, 34);
+            p.fill("#65708a"); p.rect(-95, basis + 3, 190, 14, 7);
+          }
+          if (!ontploft) {
+            if (romp > 0) { p.fill("#f3f7ff"); p.rect(-54, basis - 46 - romp, 108, romp, 42); }
+            if (vol >= 0.6) {
+              p.fill("#e63946");
+              p.triangle(-49, basis - 108, -105, basis - 42, -50, basis - 51);
+              p.triangle(49, basis - 108, 105, basis - 42, 50, basis - 51);
+            }
+            if (vol >= 0.75) {
+              p.fill("#f3f7ff"); p.triangle(-52, basis - 200, 0, basis - 310, 52, basis - 200);
+            }
+            if (vol >= 0.85) {
+              p.fill("#2ec4ff"); p.circle(0, basis - 143, 58);
+              p.noFill(); p.stroke("#163a8c"); p.strokeWeight(8); p.circle(0, basis - 143, 34);
+            }
+            if (vol >= 0.95) {
+              p.noStroke(); p.fill(fout ? "#ff3155" : "#ff9f1c");
+              p.triangle(-27, basis - 35, 27, basis - 35, 0, basis + 45 + flakker + vlucht * 90);
+              p.fill("#ffe66d"); p.triangle(-13, basis - 33, 13, basis - 33, 0, basis + 26 + flakker * 0.6 + vlucht * 50);
+            }
+            p.noStroke(); p.fill("#ffd93d"); p.rect(-36, basis - 80, 72, 12, 6);
+            p.fill("#fff"); p.rect(-23, basis - 77, 46 * vol, 6, 3);
+            if (fout) {
+              p.stroke("#ff3155"); p.strokeWeight(8);
+              for (let i = 0; i < 5; i++) {
+                const x = Math.sin(saboP5Frame.t / 70 + i * 2) * (75 + i * 18);
+                p.line(x, basis - 190 + i * 28, x + 24, basis - 176 + i * 28);
+              }
+            }
+          } else {
+            const ontploffing = Math.min(1, (voortgang - 0.16) / 0.84), verval = 1 - ontploffing;
+            p.noStroke(); p.fill(255, 92, 24, 210 * verval); p.circle(0, basis - 150, 40 + ontploffing * 250);
+            p.fill(255, 220, 80, 230 * verval); p.circle(0, basis - 150, 18 + ontploffing * 120);
+            p.stroke(255, 128, 24, 230 * verval); p.strokeWeight(10 * verval + 1);
+            for (let i = 0; i < 8; i++) {
+              const hoek = i * Math.PI / 4 + saboP5Frame.t / 300;
+              const x = Math.cos(hoek), y = Math.sin(hoek);
+              p.line(x * 30, basis - 150 + y * 30, x * (70 + ontploffing * 210), basis - 150 + y * (70 + ontploffing * 210));
+            }
+          }
+          p.pop();
+        };
+      }, houder);
+    }
+    if (!saboP5Klaar || !saboP5Canvas) return false;
+    saboP5Frame = { t, vol: Math.max(0, Math.min(1, vol)), mis, finale };
+    saboP5.redraw();
+    c.g.drawImage(saboP5Canvas, 0, 0, c.W, c.H);
+    return true;
+  }
 
   const levend = (S, c) => c.deel.filter(p => !S.eruit.has(p));
   const spel = {
     saboteur: {
       init(S, c) {
         S.sabo = kans(c.deel); S.eruit = new Set(); S.log = new Map(c.deel.map(p => [p, []]));
-        S.delen = 0; S.nodig = Math.ceil(c.deel.length * 2.2); S.ronde = 0; S.fase = "begin";
+        S.delen = 0; S.nodig = window.GameRules.saboteurDelenNodig(c.deel.length); S.ronde = 0; S.fase = "begin";
       },
       view(S, p) {
         if (S.fase === "begin" || S.fase === "rol") return { type: "geheim", sabo: S.sabo === p };
+        if (S.fase === "finale") return { type: "saboEinde", soort: S.eindsoort, reden: S.eindreden, naam: S.sabo.naam };
         if (S.eruit.has(p)) return { type: "kijk", tekst: "Je bent eruit gestemd. Niets verklappen!" };
-        if (S.fase === "bouw") return S.wie === p && !S.gedaan ? { type: "mikken", beurt: S.beurt, ronde: S.ronde, sabo: S.sabo === p } : { type: "kijk", tekst: "Let goed op wie er mist..." };
+        if (S.fase === "bouw") return S.wie === p && !S.gedaan ? {
+          type: "mikken", beurt: S.beurt, ronde: S.ronde, sabo: S.sabo === p,
+          doel: S.mik.doel, marge: S.mik.marge, tempo: S.mik.tempo, moeilijkheid: S.mik.naam
+        } : { type: "kijk", tekst: "Let goed op wie er mist..." };
         if (S.fase === "stem") return S.stemmen.has(p) ? { type: "kijk", tekst: "Gestemd! Wachten..." } :
           { type: "stemronde", ronde: S.ronde, wie: S.kiesbaar.filter(q => q !== p).map(q => ({ id: q.id, naam: q.naam })) };
         return { type: "kijk" };
@@ -38,8 +126,17 @@
         if (gelukt) { S.delen++; c.piep(800, 0.25, "triangle", 0.15); } else c.piep(140, 0.4, "sawtooth", 0.15);
         c.meld();
       },
+      einde(S, soort, t, c) {
+        S.fase = "finale"; S.eindsoort = soort; S.eindVan = t; S.tot = t + 3200;
+        S.eindreden = S.delen >= S.nodig ? "raket" : "gevangen";
+        S.eindwinnaars = soort === "bouwers" ? c.deel.filter(p => p !== S.sabo) : [S.sabo];
+        S.eindtitel = soort === "bouwers" ? "BOUWERS WINNEN!" : "SABOTEUR WINT!";
+        c.meld();
+      },
       invoer(S, p, d, c) {
-        if (S.fase === "bouw" && p === S.wie && !S.gedaan && Number.isFinite(d.mik)) this.resultaat(S, Math.abs(d.mik - 0.5) <= 0.13, performance.now(), c);
+        if (S.fase === "bouw" && p === S.wie && !S.gedaan && Number.isFinite(d.mik) && d.mik >= 0 && d.mik <= 1) {
+          this.resultaat(S, Math.abs(d.mik - S.mik.doel) <= S.mik.marge, performance.now(), c);
+        }
         if (S.fase === "stem" && d.stem != null && !S.eruit.has(p) && !S.stemmen.has(p)) {
           const doel = d.stem === "" ? null : S.kiesbaar.find(q => q.id === d.stem && q !== p);
           if (doel !== undefined) { S.stemmen.set(p, doel); c.piep(500, 0.1); c.meld(); }
@@ -52,21 +149,25 @@
           S.fase = "stem"; S.tot = t + 40000; S.stemmen = new Map(); S.kiesbaar = levend(S, c);
           S.botStem = t + 4000; return c.meld();
         }
-        S.tot = t + (S.wie.bot ? 2200 : 10000); c.meld();
+        S.tot = t + (S.wie.bot ? 2200 : 10000);
+        const profiel = kans(MIK_PROFIELEN);
+        S.mik = { ...profiel, doel: 0.3 + Math.random() * 0.4 };
+        c.meld();
       },
       nieuweRonde(S, t, c) {
         S.ronde++; S.fase = "bouw"; S.beurt = -1;
-        S.volgorde = levend(S, c).sort(() => Math.random() - 0.5); this.volgendeBeurt(S, t, c);
+        S.volgorde = c.schudden(levend(S, c)); this.volgendeBeurt(S, t, c);
       },
       update(S, t, c) {
         if (S.fase === "begin") { S.fase = "rol"; S.tot = t + 7000; return c.meld(); }
         if (S.fase === "rol") { if (t > S.tot) this.nieuweRonde(S, t, c); return; }
+        if (S.fase === "finale") { if (t > S.tot) return c.klaar(S.eindwinnaars, S.eindtitel); return; }
         const n = NIVEAU[c.niveau];
         if (S.fase === "bouw") {
           if (!c.deel.includes(S.wie)) return this.volgendeBeurt(S, t, c);
           if (!S.gedaan) { if (t > S.tot) this.resultaat(S, S.wie.bot && Math.random() < (S.wie === S.sabo ? 0.35 : [0.7, 0.8, 0.9][n]), t, c); return; }
           if (t <= S.tot) return;
-          if (S.delen >= S.nodig) return c.klaar(c.deel.filter(p => p !== S.sabo), "RAKET GELANCEERD! De bouwers winnen!");
+          if (S.delen >= S.nodig) return this.einde(S, "bouwers", t, c);
           return this.volgendeBeurt(S, t, c);
         }
         if (S.fase === "stem") {
@@ -87,8 +188,8 @@
           S.fase = "onthul"; S.tot = t + 5000; c.piep(S.weg === S.sabo ? 800 : 120, 0.8, "sawtooth", 0.2); return c.meld();
         }
         if (t <= S.tot) return;
-        if (S.eruit.has(S.sabo)) return c.klaar(c.deel.filter(p => p !== S.sabo), "SABOTEUR GEPAKT! De bouwers winnen!");
-        if (levend(S, c).length <= 2 || S.ronde >= 5) return c.klaar([S.sabo], "😈 " + S.sabo.naam + " was de saboteur en wint!");
+        if (S.eruit.has(S.sabo)) return this.einde(S, "bouwers", t, c);
+        if (levend(S, c).length <= 2 || S.ronde >= 5) return this.einde(S, "saboteur", t, c);
         this.nieuweRonde(S, t, c);
       },
       draw(S, t, c) {
@@ -96,8 +197,22 @@
           c.tekst("🤫 Bekijk stiekem je rol op je gsm", c.W / 2, 420, 70, "#ffd93d");
           return;
         }
+        if (S.fase === "finale") {
+          const voortgang = Math.max(0, Math.min(1, (t - S.eindVan) / 3200));
+          const finale = { soort: S.eindsoort, van: S.eindVan };
+          if (!tekenSaboteurP5(t, 1, false, c, finale)) {
+            const y = 250 - (S.eindsoort === "bouwers" ? voortgang * 1050 : 0);
+            c.tekst(S.eindsoort === "saboteur" && voortgang > 0.16 ? "💥" : "🚀", c.W / 2, y, 190);
+          }
+          c.tekst(S.eindsoort === "bouwers"
+            ? (S.eindreden === "raket" ? "🚀 RAKET GELANCEERD! DE BOUWERS WINNEN!" : "🎉 SABOTEUR GEPAKT! DE BOUWERS WINNEN!")
+            : "💥 DE SABOTEUR WINT!", c.W / 2, 110, 64, "#ffd93d");
+          c.tekst("De saboteur was " + c.nm(S.sabo), c.W / 2, 190, 48, S.sabo.kleur);
+          return;
+        }
         const vol = Math.min(1, S.delen / S.nodig);
-        c.tekst("🚀", c.W / 2, 520 - vol * 270, 190);
+        const mis = S.fase === "bouw" && S.gedaan && !S.laatste;
+        if (!tekenSaboteurP5(t, vol, mis, c)) c.tekst("🚀", c.W / 2, 520 - vol * 270, 190);
         c.balk(c.W / 2 - 300, 650, 600, vol, "#2a9d4b");
         c.tekst("Raket: " + S.delen + " / " + S.nodig + " delen", c.W / 2, 710, 40);
         c.tekst("Ronde " + S.ronde + "/5", c.W - 140, 45, 40);
@@ -386,15 +501,21 @@
       const b = knop(v, "👀 Mijn rol", null, "breed reus"); b.style.minHeight = "34vh"; b.style.touchAction = "none";
       b.onpointerdown = e => { e.preventDefault(); b.textContent = w.sabo ? "😈 Jij SABOTEERT. Mis expres, maar niet te opvallend!" : "🙂 Jij bouwt. Tik in het groen!"; };
       b.onpointerup = b.onpointercancel = b.onpointerleave = () => b.textContent = "👀 Mijn rol";
+    } else if (w.type === "saboEinde") {
+      zeg(w.soort === "bouwers"
+        ? (w.reden === "raket" ? "🚀 Raket gelanceerd! De bouwers winnen!" : "🎉 Saboteur gepakt! De bouwers winnen!")
+        : "💥 De saboteur wint!", 32);
+      zeg("De saboteur was " + w.naam, 26);
     } else if (w.type === "mikken") {
-      zeg("Jouw beurt! Tik als de streep in het groen staat.", 22);
+      zeg("Jouw beurt! Tik in het groen (" + w.moeilijkheid + ").", 22);
       const balk = document.createElement("div"), streep = document.createElement("div");
-      balk.style.cssText = "position:relative;height:60px;margin:10px 16px;border:4px solid #111;border-radius:14px;background:linear-gradient(90deg,#fff 37%,#3cd65c 37%,#3cd65c 63%,#fff 63%)";
+      const links = Math.max(0, (w.doel - w.marge) * 100), rechts = Math.min(100, (w.doel + w.marge) * 100);
+      balk.style.cssText = `position:relative;height:60px;margin:10px 16px;border:4px solid #111;border-radius:14px;background:linear-gradient(90deg,#fff 0%,#fff ${links}%,#3cd65c ${links}%,#3cd65c ${rechts}%,#fff ${rechts}%,#fff 100%)`;
       streep.style.cssText = "position:absolute;top:-6px;bottom:-6px;width:10px;margin-left:-5px;background:#e63946;border-radius:5px";
       balk.append(streep); v.append(balk);
       // de gsm meet zelf, zodat vertraging op het netwerk niet meetelt
       const van = performance.now(); let x = 0;
-      (function loop() { if (!streep.isConnected) return; const f = ((performance.now() - van) / 800) % 2; x = f < 1 ? f : 2 - f; streep.style.left = x * 100 + "%"; requestAnimationFrame(loop); })();
+      (function loop() { if (!streep.isConnected) return; const f = ((performance.now() - van) / w.tempo) % 2; x = f < 1 ? f : 2 - f; streep.style.left = x * 100 + "%"; requestAnimationFrame(loop); })();
       const b = tik("🔨 BOUW!", () => { b.disabled = true; stuur({ mik: x }); }, "#ffd93d");
     } else if (w.type === "stemronde") {
       zeg("Wie is de saboteur?", 24);

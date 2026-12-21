@@ -13,11 +13,13 @@ De host is de enige bron van waarheid. De gsm stuurt alleen invoer (`{j:[x,y]}`,
 | Bestand | Rol |
 |---|---|
 | `index.html` | CSS + alle hoofdcode. `gsm()` = controller, `laptop()` = host. Stick-spellen, teken, penalty, saboteur (oud), keuken, zwaard, freeze, schreeuw, rendier zitten hier. |
+| `game-engine.js` | Gedeelde engine voor deelnemers, rondefasen, timers, scores en toernooivoortgang. |
 | `game-extra.js` | Nieuwere spellen als module `window.GameExtra`: ritme, stopwatch, touw, katapult, geheugen, saboteur. Bevat per spel `init/view/invoer/update/draw` en de gsm-UI in `bouw()`. |
 | `game-rules.js` | Pure logica zonder DOM (UMD, ook in Node): balans van robots, toernooi-selectie, keuken-regels, penalty-regels, verbindingsstatus. **Alles wat testbaar is hoort hier.** |
 | `game-connections.js` | Pure logica voor binnenkomende PeerJS-verbindingen (join, reconnect, kick, slot). |
 | `tests/*.test.cjs` | Node tests (`node --test tests/*.test.cjs`). Ze doen `require("../game-rules.js")`. |
 | `vendor/` | `peerjs.min.js`, `qrcode.min.js`, `nipplejs.min.js` (joystick gsm, v0.10.2) + hun licenties. `index.html` laadt `vendor/...` en valt terug op een CDN. Niet aanpassen. |
+| p5.js | Optioneel via de vastgepinde CDN-versie in `index.html`, alleen op de host. Wordt gebruikt voor de geanimeerde raket in Saboteur; bestaande spellen blijven werken als de CDN niet bereikbaar is. |
 
 Mapindeling: root = app + logica, `tests/` = tests, `vendor/` = externe bibliotheken (niet aanpassen).
 
@@ -57,7 +59,7 @@ Host -> gsm: `{s: state}` (bevat `view`), `{pong}`, `{uitslag}`, `{weg:"kick"|"s
 Valideer alle invoer van de gsm (`klem`, `Number.isFinite`, `Number.isInteger`): niets van het netwerk vertrouwen.
 
 ## Regels om consistent te blijven
-- Geen nieuwe bibliotheken, geen build-stap, geen TypeScript. Gewone JS, `"use strict"`.
+- Geen nieuwe bibliotheken, geen build-stap, geen TypeScript, behalve wanneer de gebruiker expliciet om een bibliotheek vraagt. p5.js is optioneel en host-only geladen; houd bestaande spellen werkend als de CDN niet bereikbaar is. Gewone JS, `"use strict"`.
 - Compacte stijl behouden (korte arrow-functies, Nederlandse namen).
 - Geen `localStorage`; `sessionStorage` alleen in try/catch (zoals nu).
 - Toegankelijkheid blijft: `aria-label`, `prefers-reduced-motion`, grote tikvlakken.

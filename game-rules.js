@@ -54,6 +54,14 @@
   };
   const MAX_SPELERS = 15;
   const HEARTBEAT_TIMEOUT = 10000;
+  const JOYSTICK_TIMEOUT = 220;
+
+  function saboteurDelenNodig(aantalSpelers) {
+    if (!Number.isInteger(aantalSpelers) || aantalSpelers < 3 || aantalSpelers > MAX_SPELERS) {
+      throw new RangeError("Saboteur vereist 3 tot 15 spelers");
+    }
+    return aantalSpelers * 3;
+  }
 
   function shuffle(items, random = Math.random) {
     const result = [...items];
@@ -94,6 +102,19 @@
       nieuwY *= maxSnelheid / snelheid;
     }
     return { vx: nieuwX, vy: nieuwY };
+  }
+
+  function joystickInvoer(x, y, dodeZone = 0.12) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return { x: 0, y: 0 };
+    dodeZone = Number.isFinite(dodeZone) ? Math.max(0, Math.min(0.95, dodeZone)) : 0.12;
+    const afstand = Math.hypot(x, y);
+    if (!Number.isFinite(afstand) || afstand <= dodeZone) return { x: 0, y: 0 };
+    const kracht = Math.min(1, (afstand - dodeZone) / (1 - dodeZone));
+    return { x: x / afstand * kracht, y: y / afstand * kracht };
+  }
+
+  function joystickVerlopen(verstreken) {
+    return !Number.isFinite(verstreken) || verstreken >= JOYSTICK_TIMEOUT;
   }
 
   function keukenRollen(players, random = Math.random) {
@@ -203,18 +224,50 @@
     return screen === "lobby" ? 15000 : 45000;
   }
 
+  function wakeLockBeschikbaar(api) {
+    return !!api && typeof api.request === "function";
+  }
+
+  function wakeLockAanvragen(hidden, blokkeren, bezig) {
+    return !hidden && !blokkeren && !bezig;
+  }
+
+  function autoAnimateConfig(reducedMotion) {
+    return reducedMotion
+      ? { duration: 0, easing: "linear" }
+      : { duration: 260, easing: "ease-out" };
+  }
+
+  function scoreGeschiedenisSnapshot(deelnemers, ronde) {
+    if (!Array.isArray(deelnemers) || !Number.isInteger(ronde) || ronde < 1) {
+      throw new RangeError("Ongeldige scoregeschiedenis");
+    }
+    return {
+      ronde,
+      scores: deelnemers.map(speler => ({
+        id: String(speler.id),
+        naam: String(speler.naam),
+        kleur: String(speler.kleur || "#ffffff"),
+        punten: Number.isFinite(speler.punten) ? speler.punten : 0
+      }))
+    };
+  }
+
   function heeftPlek(aantal) {
     return aantal < MAX_SPELERS;
   }
 
   return {
     MAX_SPELERS,
+    saboteurDelenNodig,
     heeftPlek,
     shuffle,
     eligibleTournamentGames,
     selectTournamentGames,
     disabledGames,
     rendierSnelheid,
+    joystickInvoer,
+    joystickVerlopen,
     keukenRollen,
     keukenOpdrachten,
     keukenPuntverdeling,
@@ -226,6 +279,10 @@
     heartbeatExpired,
     zwaardDoel,
     sensorBeschikbaar,
-    reconnectGrace
+    reconnectGrace,
+    wakeLockBeschikbaar,
+    wakeLockAanvragen,
+    scoreGeschiedenisSnapshot,
+    autoAnimateConfig
   };
 });

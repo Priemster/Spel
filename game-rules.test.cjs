@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const rules = require("../game-rules.js");
+const rules = require("./game-rules.js");
 
 const games = {
   sumo: { min: 2 },
@@ -15,6 +15,29 @@ test("multiplayer rooms allow up to 15 players", () => {
   assert.equal(rules.MAX_SPELERS, 15);
   assert.equal(rules.heeftPlek(14), true);
   assert.equal(rules.heeftPlek(15), false);
+});
+
+test("Saboteur vraagt meer onderdelen maar blijft binnen vijf rondes haalbaar", () => {
+  for (let spelers = 3; spelers <= rules.MAX_SPELERS; spelers++) {
+    const nodig = rules.saboteurDelenNodig(spelers);
+    assert.equal(nodig, spelers * 3);
+    assert.ok(nodig <= 5 * (spelers - 1));
+  }
+  assert.equal(rules.saboteurDelenNodig(4), 12);
+  assert.throws(() => rules.saboteurDelenNodig(2), RangeError);
+  assert.throws(() => rules.saboteurDelenNodig(16), RangeError);
+});
+
+test("Fisher-Yates shuffle is fair, deterministic, and does not mutate the source", () => {
+  const bron = ["vraag-1", "vraag-2", "vraag-3", "vraag-4"];
+  const bijnaNull = rules.shuffle(bron, () => 0);
+  const bijnaEen = rules.shuffle(bron, () => 0.999999);
+
+  assert.deepEqual(bron, ["vraag-1", "vraag-2", "vraag-3", "vraag-4"]);
+  assert.equal(new Set(bijnaNull).size, bron.length);
+  assert.equal(new Set(bijnaEen).size, bron.length);
+  assert.ok(bron.every(item => bijnaNull.includes(item)));
+  assert.ok(bron.every(item => bijnaEen.includes(item)));
 });
 
 test("tournament selection respects player count and disabled games", () => {
@@ -164,6 +187,20 @@ test("touch aiming maps screen targets to the sword game's input coordinates", (
   assert.deepEqual(rules.zwaardDoel(0.25, 0.75, 0.8), [-35, -30]);
 });
 
+test("joystick input has a dead zone, analog speed, and a circular limit", () => {
+  assert.deepEqual(rules.joystickInvoer(0.06, 0.04), { x: 0, y: 0 });
+  assert.ok(Math.abs(rules.joystickInvoer(0.56, 0).x - 0.5) < 1e-10);
+  const diagonaal = rules.joystickInvoer(0.8, 0.8);
+  assert.ok(Math.abs(Math.hypot(diagonaal.x, diagonaal.y) - 1) < 1e-10);
+  assert.deepEqual(rules.joystickInvoer(Infinity, 1), { x: 0, y: 0 });
+});
+
+test("stale joystick input is released even after a dropped controller packet", () => {
+  assert.equal(rules.joystickVerlopen(219), false);
+  assert.equal(rules.joystickVerlopen(220), true);
+  assert.equal(rules.joystickVerlopen(NaN), true);
+});
+
 test("movement support is detected from browser capabilities, not device type", () => {
   assert.equal(rules.sensorBeschikbaar(function DeviceOrientationEvent() {}), true);
   assert.equal(rules.sensorBeschikbaar(undefined), false);
@@ -182,4 +219,29 @@ test("test-only games stay hidden until test mode is on, independently of season
   assert.deepEqual(stacked(true, false).sort(), ["keuken", "spoor", "zwaard"]);
   assert.deepEqual(stacked(false, true), ["rendier"]);
   assert.deepEqual(stacked(true, true), []);
+});
+
+test("Wake Lock is only requested while visible and not already active or pending", () => {
+  assert.equal(rules.wakeLockBeschikbaar({ request() {} }), true);
+  assert.equal(rules.wakeLockBeschikbaar(undefined), false);
+  assert.equal(rules.wakeLockBeschikbaar({}), false);
+  assert.equal(rules.wakeLockAanvragen(false, null, false), true);
+  assert.equal(rules.wakeLockAanvragen(true, null, false), false);
+  assert.equal(rules.wakeLockAanvragen(false, {}, false), false);
+  assert.equal(rules.wakeLockAanvragen(false, null, true), false);
+});
+
+test("score history snapshots stay immutable and contain player totals", () => {
+  const deelnemers = [{ id: "p1", naam: "Jochem", kleur: "#00e5ff", punten: 3 }];
+  const snapshot = rules.scoreGeschiedenisSnapshot(deelnemers, 2);
+  deelnemers[0].punten = 99;
+  assert.equal(snapshot.ronde, 2);
+  assert.equal(snapshot.scores[0].punten, 3);
+  assert.equal(snapshot.scores[0].naam, "Jochem");
+  assert.throws(() => rules.scoreGeschiedenisSnapshot([], 0), RangeError);
+});
+
+test("AutoAnimate is immediate for reduced motion and smooth otherwise", () => {
+  assert.deepEqual(rules.autoAnimateConfig(true), { duration: 0, easing: "linear" });
+  assert.deepEqual(rules.autoAnimateConfig(false), { duration: 260, easing: "ease-out" });
 });
