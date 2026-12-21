@@ -17,7 +17,7 @@ De host is de enige bron van waarheid. De gsm stuurt alleen invoer (`{j:[x,y]}`,
 | `game-rules.js` | Pure logica zonder DOM (UMD, ook in Node): balans van robots, toernooi-selectie, keuken-regels, penalty-regels, verbindingsstatus. **Alles wat testbaar is hoort hier.** |
 | `game-connections.js` | Pure logica voor binnenkomende PeerJS-verbindingen (join, reconnect, kick, slot). |
 | `tests/*.test.cjs` | Node tests (`node --test tests/*.test.cjs`). Ze doen `require("../game-rules.js")`. |
-| `vendor/` | `peerjs.min.js`, `qrcode.min.js` + hun licenties. `index.html` laadt `vendor/...` en valt terug op een CDN. Niet aanpassen. |
+| `vendor/` | `peerjs.min.js`, `qrcode.min.js`, `nipplejs.min.js` (joystick gsm, v0.10.2) + hun licenties. `index.html` laadt `vendor/...` en valt terug op een CDN. Niet aanpassen. |
 
 Mapindeling: root = app + logica, `tests/` = tests, `vendor/` = externe bibliotheken (niet aanpassen).
 

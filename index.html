@@ -162,7 +162,9 @@ async function start() {
   try {
     await Promise.all([
       window.Peer ? Promise.resolve() : laadBibliotheek("vendor/peerjs.min.js", "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"),
-      window.QRCode ? Promise.resolve() : laadBibliotheek("vendor/qrcode.min.js", "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js")
+      window.QRCode ? Promise.resolve() : laadBibliotheek("vendor/qrcode.min.js", "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"),
+      // joystick op de gsm; lukt laden niet, dan blijft de eigen joystick werken
+      !kamer || window.nipplejs ? Promise.resolve() : laadBibliotheek("vendor/nipplejs.min.js", "https://cdn.jsdelivr.net/npm/nipplejs@0.10.2/dist/nipplejs.js").catch(() => {})
     ]);
   } catch (e) {
     app.textContent = "Kon niet laden. Controleer je internet en herlaad.";
@@ -549,20 +551,37 @@ function gsm() {
     v.insertAdjacentHTML("beforeend", '<div id="stick"><div id="knop"></div></div><button id="actie"></button>');
     $("actie").textContent = SPELLEN[st.spel].actie;
     const stick = $("stick"), bol = $("knop"), actie = $("actie");
-    let vinger = null, laatst = 0;
-    const beweeg = e => {
-      if (e.pointerId !== vinger) return;
-      const r = stick.getBoundingClientRect();
-      let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
-      let l = Math.hypot(x, y);
-      if (l < 0.12) { x = 0; y = 0; l = 0; }
-      else { l = Math.max(1, (l - 0.12) / 0.88); x = x / Math.hypot(x, y) * l; y = y / Math.hypot(x, y) * l; }
-      bol.style.transform = `translate(${Math.max(-60, Math.min(60, x * 60))}%,${Math.max(-60, Math.min(60, y * 60))}%)`;
-      if (Date.now() - laatst > 25) { laatst = Date.now(); stuur({ j: [x, y] }); }
-    };
-    const los = e => { if (e.pointerId !== vinger) return; vinger = null; bol.style.transform = ""; stuur({ j: [0, 0] }); };
-    stick.onpointerdown = e => { vinger = e.pointerId; stick.setPointerCapture(vinger); beweeg(e); };
-    stick.onpointermove = beweeg; stick.onpointerup = stick.onpointercancel = los;
+    let laatst = 0;
+    const stuurJ = (x, y) => { if (Date.now() - laatst > 25) { laatst = Date.now(); stuur({ j: [x, y] }); } };
+    if (window.nipplejs) {
+      // NippleJS: statische joystick in het vak; dode zone 0.12 zoals voorheen
+      bol.remove(); stick.style.border = "3px solid #fff7";
+      const grootte = Math.round(stick.getBoundingClientRect().width * 0.6) || 120;
+      const nip = nipplejs.create({ zone: stick, mode: "static", position: { left: "50%", top: "50%" }, color: "#ffffff", size: grootte, threshold: 0, fadeTime: 0, restOpacity: 1 });
+      nip.on("move", (e, d) => {
+        if (!d || !d.vector) return;
+        let l = Math.min(1, d.distance / (grootte / 2));
+        if (l < 0.12) return stuurJ(0, 0);
+        l = (l - 0.12) / 0.88;
+        stuurJ(d.vector.x * l, -d.vector.y * l);
+      });
+      nip.on("end", () => { laatst = 0; stuur({ j: [0, 0] }); });
+    } else {
+      let vinger = null;
+      const beweeg = e => {
+        if (e.pointerId !== vinger) return;
+        const r = stick.getBoundingClientRect();
+        let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
+        let l = Math.hypot(x, y);
+        if (l < 0.12) { x = 0; y = 0; l = 0; }
+        else { l = Math.max(1, (l - 0.12) / 0.88); x = x / Math.hypot(x, y) * l; y = y / Math.hypot(x, y) * l; }
+        bol.style.transform = `translate(${Math.max(-60, Math.min(60, x * 60))}%,${Math.max(-60, Math.min(60, y * 60))}%)`;
+        stuurJ(x, y);
+      };
+      const los = e => { if (e.pointerId !== vinger) return; vinger = null; bol.style.transform = ""; stuur({ j: [0, 0] }); };
+      stick.onpointerdown = e => { vinger = e.pointerId; stick.setPointerCapture(vinger); beweeg(e); };
+      stick.onpointermove = beweeg; stick.onpointerup = stick.onpointercancel = los;
+    }
     actie.onpointerdown = () => {
       if (actie.classList.contains("moe")) return;
       stuur({ a: 1 }); actie.classList.add("moe");
